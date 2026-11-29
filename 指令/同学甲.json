@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-11-29T14:55:34+08:00",
+  "更新时间": "2026-11-30T04:23:35+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -18,6 +18,30 @@
     "jia-mutae-planet-s43-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "jia-trajswitch-b1raw-s44s42-1130",
+      "状态": "11-30 组长最新总授权（显卡当前空闲，立即启动，单种子 120 轮，收到即回执）",
+      "更新时间": "2026-11-30T04:23:35+08:00",
+      "研究目标": "TrajSwitchNet 单种子 120 轮规范固定 CRF 裸观测对照（b1_raw：关闭同景流形分解，保留规范固定零对角 CRF + 联合损失）：第 1 项跑 MUDS s44（120 轮，与同学乙同种子 s44 的 b1_full / b2_full 严格配对）；第 2 项自动接续跑 DEN-Planet s42（120 轮，与组长本机 3090 同种子 s42 的 b1_full / b2_full 严格配对）。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/trajswitch_1130_peer.zip",
+      "实验包SHA256": "8562954db45ac161f78db8a7fcf657d0f64bfc97f661973dd849f19c8960b5ff",
+      "字节": 78561,
+      "单任务轮数": 120,
+      "精度": "fp32（--amp none，严禁在 Titan RTX 使用 bf16）",
+      "数据": "既有本地 MUDS（40/10/10，split.json SHA256=008b2db51aabf66b23b9d9d644b394285a36687f3a0dcdbc6397c5f28abf7b7f）与既有本地 DEN-Planet（55/10/10，split.json SHA256=311bc1b644a5a4f85a7315a1c6917eb9cc96c68786c2670eb878162bd6c7c819）；有对应缓存目录可传 --cache 加速，无则删去 --cache 参数（代码自动回退原图读取）。",
+      "执行步骤": [
+        "立即在原状态通道回复：收到 jia-trajswitch-b1raw-s44s42-1130，附读取到的 main 提交号、包 SHA256、当前 GPU 状态（当前 388 MiB 空闲，可直接开跑）。若已有同编号进程，只报进度不重复启动。",
+        "保留所有已完成权重和独立的 railway-joint 安排。本条优先级高于尚未启动的旧变化检测探索（如 jia-den-planet-site-time-s42-1129 尚未启动则暂缓，先跑本条）。",
+        "下载自包含小代码包 trajswitch_1130_peer.zip（78561 字节），逐字节校验 SHA256=8562954db45ac161f78db8a7fcf657d0f64bfc97f661973dd849f19c8960b5ff，解压到独立新目录（包内已自带 runtime/pse_net.py、st3d_repro.py 与 upstream，无需改动任何旧目录）。使用本机已有 PyTorch CUDA 环境，严禁在 Titan RTX 上开启 bf16（命令已锁定 --amp none 纯 fp32）。",
+        "先做 2 步冒烟验证（约 10 秒），确认输出 `[OK] TrajSwitchNet smoke test PASSED cleanly!`：",
+        "python -B -u -X utf8 train_trajswitch.py --dataset muds --stage b1_raw --seed 44 --epochs 120 --amp none --data \"<本机 Muds 目录>\" --cache \"<本机 Muds 缓存目录，无则删除本参数>\" --smoke_steps 2 --out \"<独立新目录>/_smoke_muds_b1_raw\"",
+        "冒烟通过后，顺序运行以下两个 120 轮正式训练（完整 120 轮余弦调度，全程禁止触碰官方 test 集，自带 --resume 原子断点恢复）：",
+        "【第1项 MUDS s44 120轮】python -B -u -X utf8 train_trajswitch.py --dataset muds --stage b1_raw --seed 44 --epochs 120 --amp none --data \"<本机 Muds 目录>\" --cache \"<本机 Muds 缓存目录，无则删除本参数>\" --out \"<独立新目录>/muds_b1_raw_s44\" --resume",
+        "【第2项 DEN-Planet s42 120轮】python -B -u -X utf8 train_trajswitch.py --dataset planet --stage b1_raw --seed 42 --epochs 120 --amp none --data \"<本机 DynamicEarthNet 目录>\" --cache \"<本机 DynamicEarthNet 缓存目录，无则删除本参数>\" --out \"<独立新目录>/planet_b1_raw_s42\" --resume",
+        "每项启动后回报 PID、创建时间、第 1 轮指标与显存；之后每小时照常同步轮数、val_out Viterbi mIoU / BC / SC / SCS / strict_F1 / strAP。第 1 项写出 complete.json 后即可先打包回传一次，同时立刻接跑第 2 项！",
+        "打包命令（仅含轻量 JSON 与日志，不含 .pth 权重，权重留本机）：python -X utf8 pack_trajswitch_results.py --out \"<独立新目录>/jia_trajswitch_b1raw_results.zip\" \"<独立新目录>/muds_b1_raw_s44\" \"<独立新目录>/planet_b1_raw_s42\"，在原状态通道回传 zip 附件与 SHA256。"
+      ]
+    },
     {
       "编号": "jia-den-planet-site-time-s42-1129",
       "状态": "待启动，甲已回报旧 Multi-UTAE 停位",
@@ -1057,14 +1081,13 @@
   ],
   "本轮批准范围": "11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "当前执行优先": [
-    "jia-den-planet-site-time-s42-1129",
     "jia-railway-joint-s1-dem-s20261017-B",
-    "jia-den-planet-witness-s42-1129"
+    "jia-trajswitch-b1raw-s44s42-1130"
   ],
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户允许更长研究；旧11/14不是硬截止。",
   "T22当前修订": "v2",
-  "当前优先级说明": "甲已回执本机是 Multi-UTAE seed43。达到第30轮或之后最近一个完整 checkpoint 时，核验模型、优化器、调度器和续跑信息，暂停这个旧变化检测长训和它的自动重启，先运行本次 witness 1800 步。之前等到250轮的项目排期已经由组长这次指令更新。完整断点不能恢复则在状态通道说明并保留现有进程。",
+  "当前优先级说明": "11月30日组长最新授权：全线按单种子 120 轮启动 TrajSwitchNet 端到端实验（三数据集四卡并行）。本条为变化检测最高优先任务；未启动的旧变化检测探索暂缓；独立铁路项目维持原有安排；全程禁止打开官方 test 集。",
   "本轮批准范围_1129": "jia-den-planet-witness-s42-1129，使用现有资源。",
   "11月29日调整前批准范围": "承接已发布的 DEN-Planet 种子 43 固定转移与 Multi-UTAE 正式比较。MUDS 种子 43 已有三组正式结果。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1082,5 +1105,6 @@
     "当前DEN探索": "jia-den-planet-site-time-s42-1129",
     "范围": "仅使用作者版 DEN-Planet 八期四波段，种子42。旧Multi-UTAE已停止，结果保留。",
     "执行优先": "甲最新回执已结束原DEN训练并腾出GPU。有正常的其他项目训练时让其完成，然后运行本探索。"
-  }
+  },
+  "本轮批准范围_1130": "jia-trajswitch-b1raw-s44s42-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）"
 }
