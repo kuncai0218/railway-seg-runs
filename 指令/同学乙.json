@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-11-30T04:23:35+08:00",
+  "更新时间": "2026-11-30T11:55:41+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,27 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-trajswitch-multitest-s44-1130",
+      "状态": "11-30 组长最新授权：新增官方多轮强制测试（10/30/60/90/120 + Best mIoU + Best SCS）与新存点规则，收到即回执",
+      "更新时间": "2026-11-30T11:55:41+08:00",
+      "研究目标": "按组长 11-30 11:50 最新要求，对每个 120 轮模型做完整官方多轮测试（强制里程碑轮 10/30/60/90/120 + 验证 Best mIoU + 验证 Best SCS + Best in mIoU + Best strict_F1）。① 已快跑完的 muds_b1_full_s44 不要杀进程，待其写出 complete.json 后立即用新版 eval_trajswitch_test.py 跑完其所有已保存检查点（20/40/60/80/100/120 + Best mIoU + Best SCS 等）的官方测试并回传；② 随后的 muds_b2_full_s44（120轮）务必用本新包里的 train_trajswitch.py 启动（已强制保存 10/30/60/90/120 轮及所有 Best 权重），训练结束后立即跑 eval_trajswitch_test.py 并打包回传。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/trajswitch_1130_multitest_peer.zip",
+      "实验包SHA256": "258824eb9e77a18d30a37205229525f10b621a844a6f3011cdcc22c0afec29a0",
+      "字节": 83758,
+      "测试授权": "已获组长 2026-11-30 11:50 明确授权：对全部里程碑轮（后续新跑强制 10/30/60/90/120，已跑完的按全部已存里程碑）+ Best mIoU 验证轮 + Best SCS 验证轮执行官方 test_in / test_out 评测。",
+      "执行步骤": [
+        "立即在原状态通道回复：收到 yi-trajswitch-multitest-s44-1130，附读取到的 main 提交号、新包 SHA256 及 muds_b1_full_s44 当前轮数。",
+        "下载并逐字节校验自包含更新包 trajswitch_1130_multitest_peer.zip（83758 字节，SHA256=258824eb9e77a18d30a37205229525f10b621a844a6f3011cdcc22c0afec29a0），解压到独立新目录（勿改动已有权重目录与历史结果）。",
+        "切勿中途杀掉正在收官的 muds_b1_full_s44！待其写出 complete.json 后，立刻在新包目录运行官方多轮测试（自动读取全部已存 milestone + best_out_miou + best_out_scs + best_in_miou + best_out_sf1，输出 official_test_multi.json 与 .md，约 3–5 分钟）：",
+        "python -B -u -X utf8 eval_trajswitch_test.py --run_dir \"<既有 muds_b1_full_s44 目录>\" --data \"<本机 Muds 目录>\" --amp none",
+        "测试完成后立刻用新包里的 pack_trajswitch_results.py 打包回传（已自动包含 official_test_multi.json 与 .md，不含 .pth 权重）：",
+        "python -X utf8 pack_trajswitch_results.py --out \"<目录>/yi_trajswitch_muds_b1full_s44_with_test.zip\" \"<既有 muds_b1_full_s44 目录>\"",
+        "接着务必使用本新包中的 train_trajswitch.py 启动第 2 项 muds_b2_full_s44（120轮，纯 fp32 --amp none；新版已强制保存 epoch010/030/060/090/120.pth + best_out_miou/best_out_scs/best_in_miou/best_out_sf1.pth）：",
+        "python -B -u -X utf8 train_trajswitch.py --dataset muds --stage b2_full --seed 44 --epochs 120 --amp none --data \"<本机 Muds 目录>\" --cache \"<本机 Muds 缓存目录，无则删去本参数>\" --out \"<独立目录>/muds_b2_full_s44\" --resume",
+        "muds_b2_full_s44 跑满 120 轮后，立即运行 eval_trajswitch_test.py（完整测 10/30/60/90/120 + Best mIoU + Best SCS）并用 pack_trajswitch_results.py 回传轻量 zip。"
+      ]
+    },
     {
       "编号": "yi-trajswitch-muds-s44-1130",
       "状态": "11-30 组长最新总授权（TrajSwitchNet 主线优先，单种子 120 轮，收到即回执）",
@@ -1392,13 +1413,14 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-trajswitch-multitest-s44-1130",
     "yi-trajswitch-muds-s44-1130"
   ],
   "本轮批准范围": "11月29日用户授权调整和启动变化检测探索实验。该次明确授权 yi-den-planet-eventset-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "11月30日组长最新授权：全线按单种子 120 轮启动 TrajSwitchNet 端到端实验（三数据集四卡并行）。本条为变化检测最高优先任务；未启动的旧变化检测探索暂缓；独立铁路项目维持原有安排；全程禁止打开官方 test 集。",
+  "当前优先级说明": "11月30日 11:50 组长最新授权：全面启用官方多轮强制测试（10/30/60/90/120 + Best mIoU + Best SCS），新启动任务务必使用新版 train_trajswitch.py；正在推进中的训练勿中断，完成后立刻执行 eval_trajswitch_test.py 并回传结果。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1418,5 +1440,6 @@
     "探索训练": "先做同图块普通预测、固定空间平均、按前后两类共同学习的邻接支持三臂，每臂4800步。分块校准、整图开发验证。",
     "状态": "这是乙机当前处于空闲后应执行的一项，云端另跑时间证据，避免重复。"
   },
-  "本轮批准范围_1130": "yi-trajswitch-muds-s44-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）"
+  "本轮批准范围_1130": "yi-trajswitch-muds-s44-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）",
+  "本轮批准范围_1130_multitest": "yi-trajswitch-multitest-s44-1130（官方多轮测试授权 + 新包 10/30/60/90/120 存点）"
 }

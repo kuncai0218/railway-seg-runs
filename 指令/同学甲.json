@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-11-30T04:23:35+08:00",
+  "更新时间": "2026-11-30T11:55:41+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -18,6 +18,27 @@
     "jia-mutae-planet-s43-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "jia-trajswitch-multitest-s44s42-1130",
+      "状态": "11-30 组长最新授权：补跑已完成 muds_b1_raw_s44 及即将完成 planet_b1_raw_s42 的官方多轮测试（里程碑 + Best mIoU + Best SCS），收到即回执",
+      "更新时间": "2026-11-30T11:55:41+08:00",
+      "研究目标": "按组长 11-30 11:50 最新授权，对已完成与正在跑的 TrajSwitchNet 模型执行官方多轮测试（覆盖全部已保存里程碑轮 + 验证 Best mIoU + 验证 Best SCS + Best in mIoU + Best strict_F1）。切勿中断正在推进的 planet_b1_raw_s42！可先在显存富余时（或等 planet_b1_raw_s42 完成后）对已完成的 muds_b1_raw_s44 跑 eval_trajswitch_test.py，待 planet_b1_raw_s42 跑满 120 轮后同样立刻跑 eval_trajswitch_test.py 并打包回传。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/trajswitch_1130_multitest_peer.zip",
+      "实验包SHA256": "258824eb9e77a18d30a37205229525f10b621a844a6f3011cdcc22c0afec29a0",
+      "字节": 83758,
+      "测试授权": "已获组长 2026-11-30 11:50 明确授权：对全部里程碑轮（后续新跑强制 10/30/60/90/120，已跑完的按全部已存里程碑）+ Best mIoU 验证轮 + Best SCS 验证轮执行官方 test_in / test_out 评测。",
+      "执行步骤": [
+        "立即在原状态通道回复：收到 jia-trajswitch-multitest-s44s42-1130，附读取到的 main 提交号、新包 SHA256 及 planet_b1_raw_s42 当前轮数。",
+        "下载并逐字节校验自包含更新包 trajswitch_1130_multitest_peer.zip（83758 字节，SHA256=258824eb9e77a18d30a37205229525f10b621a844a6f3011cdcc22c0afec29a0），解压到独立新目录（保留原有 planet_b1_raw_s42 进程与全部权重不动）。",
+        "对已经 120/120 跑完的 muds_b1_raw_s44 运行官方多轮测试（约 3 分钟，占用显存 < 2.5 GB；当前 24G 显卡仅用 3.8 GB，确认温度/显存安全即可直接跑，或在 planet_b1_raw_s42 跑完后顺序跑）：",
+        "python -B -u -X utf8 eval_trajswitch_test.py --run_dir \"<既有 muds_b1_raw_s44 目录>\" --data \"<本机 Muds 目录>\" --amp none",
+        "跑完后先用新包 pack_trajswitch_results.py 打包回传 muds_b1_raw_s44 的 official_test_multi.json 与 .md：",
+        "python -X utf8 pack_trajswitch_results.py --out \"<目录>/jia_muds_b1raw_s44_official_test.zip\" \"<既有 muds_b1_raw_s44 目录>\"",
+        "待 planet_b1_raw_s42 跑满 120 轮后，立即运行官方多轮测试并打包回传（注：若后续有新的 120 轮训练，统一使用本新包 train_trajswitch.py，已内置 10/30/60/90/120 强制存点）：",
+        "python -B -u -X utf8 eval_trajswitch_test.py --run_dir \"<既有 planet_b1_raw_s42 目录>\" --data \"<本机 DynamicEarthNet 目录>\" --amp none",
+        "python -X utf8 pack_trajswitch_results.py --out \"<目录>/jia_planet_b1raw_s42_official_test.zip\" \"<既有 planet_b1_raw_s42 目录>\""
+      ]
+    },
     {
       "编号": "jia-trajswitch-b1raw-s44s42-1130",
       "状态": "11-30 组长最新总授权（显卡当前空闲，立即启动，单种子 120 轮，收到即回执）",
@@ -1082,12 +1103,13 @@
   "本轮批准范围": "11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "当前执行优先": [
     "jia-railway-joint-s1-dem-s20261017-B",
+    "jia-trajswitch-multitest-s44s42-1130",
     "jia-trajswitch-b1raw-s44s42-1130"
   ],
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户允许更长研究；旧11/14不是硬截止。",
   "T22当前修订": "v2",
-  "当前优先级说明": "11月30日组长最新授权：全线按单种子 120 轮启动 TrajSwitchNet 端到端实验（三数据集四卡并行）。本条为变化检测最高优先任务；未启动的旧变化检测探索暂缓；独立铁路项目维持原有安排；全程禁止打开官方 test 集。",
+  "当前优先级说明": "11月30日 11:50 组长最新授权：全面启用官方多轮强制测试（10/30/60/90/120 + Best mIoU + Best SCS），新启动任务务必使用新版 train_trajswitch.py；正在推进中的训练勿中断，完成后立刻执行 eval_trajswitch_test.py 并回传结果。",
   "本轮批准范围_1129": "jia-den-planet-witness-s42-1129，使用现有资源。",
   "11月29日调整前批准范围": "承接已发布的 DEN-Planet 种子 43 固定转移与 Multi-UTAE 正式比较。MUDS 种子 43 已有三组正式结果。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1106,5 +1128,6 @@
     "范围": "仅使用作者版 DEN-Planet 八期四波段，种子42。旧Multi-UTAE已停止，结果保留。",
     "执行优先": "甲最新回执已结束原DEN训练并腾出GPU。有正常的其他项目训练时让其完成，然后运行本探索。"
   },
-  "本轮批准范围_1130": "jia-trajswitch-b1raw-s44s42-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）"
+  "本轮批准范围_1130": "jia-trajswitch-b1raw-s44s42-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）",
+  "本轮批准范围_1130_multitest": "jia-trajswitch-multitest-s44s42-1130（官方多轮测试授权 + 新包 10/30/60/90/120 存点）"
 }
