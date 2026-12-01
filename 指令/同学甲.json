@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-11-30T11:55:41+08:00",
+  "更新时间": "2026-12-02T05:25:44+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -18,6 +18,31 @@
     "jia-mutae-planet-s43-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "jia-snt-clean-s43-h2hdir-1202",
+      "状态": "12-02 组长新派发：显卡空闲，立即启动（本条优先）",
+      "更新时间": "2026-12-02T05:25:44+08:00",
+      "用户授权": "2026-12-02 用户：本机和甲乙的显卡都不能空闲；组长有一切权限，全权安排实验。",
+      "关联实验": "DEN-Planet 修正版同头消融 · 种子 43 · 补 h2（共享常态）、hdir（有向观测、不建常态）两个臂。甲已做完种子 43 的 h3、none、h0（jia-snt-clean-s43-1127），本机做种子 42，乙做种子 44。",
+      "研究目标": "组长 12-02 在全部官方验证块上做了错题剖析：同一套配方、地图 mIoU 相同的情况下，去掉时间链头，同报警量下的严格转移 F1 掉一半。论文要用同头消融讲清这份收益来自哪一块：只有时间链（h0 固定转移表）、看两端影像的有向证据（hdir）、共享常态（h2），还是按类常态（h3）。三个种子都要齐，各臂同一种子放在同一台机器上比较。",
+      "本轮最高并发": 1,
+      "任务书": "tasks/snt_clean_ablation_1127.md（命令、横幅 total、回传要求都在其中）",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/pkg_snt_clean_1127.zip",
+      "实验包备用": "https://github.com/kuncai0218/railway-seg-runs/blob/main/patches/pkg_snt_clean_1127.zip",
+      "实验包SHA256": "d31b1bdd645f8bdb23734b2e8f6a33181d1da273a37cfb6d0da933aa17c60d5a",
+      "精度": "fp32（修正版训练脚本没有混合精度开关，不要自行加）",
+      "收到即回执": "在原状态通道回「收到 jia-snt-clean-s43-h2hdir-1202」，附实际读到的 main 提交号、包 SHA256 核验结果、当前 CUDA 进程与显存；若已有同编号进程，只报进度，不重复启动。",
+      "步骤": [
+        "收到先回执。",
+        "沿用跑 jia-snt-clean-s43-1127 时的 snt_1127_clean/ 目录与环境变量（SNT_T34_DIR、SNT_HERE_DIR、T34_DATA、T34_CACHE 不变；Python 环境不升级）。该目录不在或包哈希不符时，重新下载本包，核对 SHA256 后解压到新目录。",
+        "臂 h2（种子 43）：先冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head h2 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --smoke_steps 20 --out <runs>/_smoke_clean_h2_s43；横幅必须以 [SNT-clean-1127] head=h2 开头，total=1,738,493，不一致就停下回报原文。冒烟通过后正式训练 120 轮——python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head h2 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --out <runs>/clean_h2_planet_s43；训练完立即正式测试——python -u -X utf8 official_planet_clean.py --run <runs>/clean_h2_planet_s43",
+        "臂 hdir（种子 43）：先冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head hdir --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --smoke_steps 20 --out <runs>/_smoke_clean_hdir_s43；横幅必须以 [SNT-clean-1127] head=hdir 开头，total=1,729,694，不一致就停下回报原文。冒烟通过后正式训练 120 轮——python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head hdir --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --out <runs>/clean_hdir_planet_s43；训练完立即正式测试——python -u -X utf8 official_planet_clean.py --run <runs>/clean_hdir_planet_s43",
+        "中断后带原参数加 --resume 续跑；不要删除任何已有权重和结果。",
+        "每完成一个臂就回传（不要攒着）：config_snt.json、epochs.json、status.json、official_clean.json、4 个 midtest_ep*_test_*.json、日志最后 50 行，写明 zip 的 SHA256；权重留在本机（训练脚本每 10 轮存一个，全部保留，组长之后可能要指定轮次的权重）。GitHub 不通走 ntfy 附件。",
+        "两个臂都完成后：组长今天会发布第二条线新方法的条目（编号以 jia-line2- 开头），有就按它执行；若届时还没有，回报空闲，并用同一个包接着跑 h3 种子 43 的因果版（同训练命令加 --causal 1，--out <runs>/clean_h3causal_planet_s43，同样冒烟、训练、正式测试、回传），新条目到达后在当前臂结束时切换。",
+        "jia-railway-joint-s1-dem-s20261017-B 等铁路项目的安排不受影响；如果它有正在等待启动的部分，回报一下，两者不并跑。"
+      ]
+    },
     {
       "编号": "jia-trajswitch-multitest-s44s42-1130",
       "状态": "11-30 组长最新授权：补跑已完成 muds_b1_raw_s44 及即将完成 planet_b1_raw_s42 的官方多轮测试（里程碑 + Best mIoU + Best SCS），收到即回执",
@@ -1102,6 +1127,7 @@
   ],
   "本轮批准范围": "11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "当前执行优先": [
+    "jia-snt-clean-s43-h2hdir-1202",
     "jia-railway-joint-s1-dem-s20261017-B",
     "jia-trajswitch-multitest-s44s42-1130",
     "jia-trajswitch-b1raw-s44s42-1130"
@@ -1109,7 +1135,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户允许更长研究；旧11/14不是硬截止。",
   "T22当前修订": "v2",
-  "当前优先级说明": "11月30日 11:50 组长最新授权：全面启用官方多轮强制测试（10/30/60/90/120 + Best mIoU + Best SCS），新启动任务务必使用新版 train_trajswitch.py；正在推进中的训练勿中断，完成后立刻执行 eval_trajswitch_test.py 并回传结果。",
+  "当前优先级说明": "12 月 2 日组长最新安排：用户要求显卡不能空闲。立即执行队列第一条（修正版同头消融），组长今天还会发布第二条线新方法的条目，按各条写明的插队规则衔接；正在跑的训练不要中断。",
   "本轮批准范围_1129": "jia-den-planet-witness-s42-1129，使用现有资源。",
   "11月29日调整前批准范围": "承接已发布的 DEN-Planet 种子 43 固定转移与 Multi-UTAE 正式比较。MUDS 种子 43 已有三组正式结果。",
   "Multi-UTAE单种子筛选_1129": {
