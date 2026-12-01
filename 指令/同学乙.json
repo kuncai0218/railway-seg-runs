@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-02T05:25:44+08:00",
+  "更新时间": "2026-12-02T05:45:53+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,33 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-line2-s44-1202",
+      "状态": "12-02 组长新派发：与 yi-snt-clean-s44-1202 穿插执行（顺序见步骤）",
+      "更新时间": "2026-12-02T05:45:53+08:00",
+      "用户授权": "2026-12-02 用户：本机和甲乙的显卡都不能空闲；组长有一切权限，全权安排实验。",
+      "研究目标": "第二条线新方法（任务书 tasks/line2_1202.md）：可观测性证据进判决、只在影像看不出变化处起作用的按训练区标法分量、看不出的标签变化不进逐期交叉熵。依据是组长 12-02 全量错题剖析：看不出的标签变化同区越训越会背、到新区不迁移，而明显物理变化的辨别力随训练下降。同一种子的四个臂与本机的修正版 h3 基线配对比较；本机做种子 42，甲做 43，乙做 44。",
+      "任务书": "tasks/line2_1202.md",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/pkg_line2_1202.zip",
+      "实验包备用": "https://github.com/kuncai0218/railway-seg-runs/blob/main/patches/pkg_line2_1202.zip",
+      "实验包SHA256": "5211eb37dd51fbc792803485b14dd53184d9ad4d7d8ff66040416a4fd265a957",
+      "字节": 31832,
+      "精度": "fp32（没有混合精度开关，Titan RTX 直接跑，严禁自行加 bf16）",
+      "本轮最高并发": 1,
+      "执行顺序": "clean_h3_planet_s44 → line2_route_s44 → clean_none_planet_s44 → clean_h0_planet_s44 → line2_obs_s44 → line2_ceonly_s44 → line2_ungated_s44 → clean_h2_planet_s44 → clean_hdir_planet_s44",
+      "收到即回执": "在原状态通道回「收到 yi-line2-s44-1202」，附 main 提交号、包 SHA256 核验、当前进度。",
+      "步骤": [
+        "收到先回执：main 提交号、包 SHA256 核验结果、当前 CUDA 进程与正在跑的臂及轮次。",
+        "下载本包，逐字节核对 SHA256 后解压到新目录，得到 line2_1202/（不要覆盖 snt_1127_clean/）。环境变量与 snt_1127_clean 相同，Python 环境不升级。",
+        "补算（只推理，可与训练同时跑，显存不够加 --device cpu）：对本机已跑完的修正版作业 clean_<头>_planet_s44（h3、none、h0、h2、hdir 里已完成的），在 line2_1202/ 下逐个运行 python -u -X utf8 line2_eval_1202.py --run <runs>/clean_<头>_planet_s44，交各自的 line2_eval.json；以后每完成一个修正版臂也补算一次。",
+        "臂 line2_route（种子 44）：冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --adapter gated --ce_ignore 1 --smoke_steps 20 --out <runs>/_smoke_line2_route_s44；横幅须以 [LINE2-1202] 开头、total=1,750,673、n_regions=55，不对就停下回报原文。通过后正式训练——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --adapter gated --ce_ignore 1 --out <runs>/line2_route_s44；训练完立即依次运行 python -u -X utf8 official_planet_clean.py --run <runs>/line2_route_s44 与 python -u -X utf8 line2_eval_1202.py --run <runs>/line2_route_s44，然后回传。",
+        "臂 line2_obs（种子 44）：冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --smoke_steps 20 --out <runs>/_smoke_line2_obs_s44；横幅须以 [LINE2-1202] 开头、total=1,748,693、n_regions=55，不对就停下回报原文。通过后正式训练——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --out <runs>/line2_obs_s44；训练完立即依次运行 python -u -X utf8 official_planet_clean.py --run <runs>/line2_obs_s44 与 python -u -X utf8 line2_eval_1202.py --run <runs>/line2_obs_s44，然后回传。",
+        "臂 line2_ceonly（种子 44）：冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --ce_ignore 1 --smoke_steps 20 --out <runs>/_smoke_line2_ceonly_s44；横幅须以 [LINE2-1202] 开头、total=1,748,693、n_regions=55，不对就停下回报原文。通过后正式训练——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --ce_ignore 1 --out <runs>/line2_ceonly_s44；训练完立即依次运行 python -u -X utf8 official_planet_clean.py --run <runs>/line2_ceonly_s44 与 python -u -X utf8 line2_eval_1202.py --run <runs>/line2_ceonly_s44，然后回传。",
+        "臂 line2_ungated（种子 44）：冒烟——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --adapter ungated --ce_ignore 1 --smoke_steps 20 --out <runs>/_smoke_line2_ungated_s44；横幅须以 [LINE2-1202] 开头、total=1,750,673、n_regions=55，不对就停下回报原文。通过后正式训练——python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --obs_psi 1 --adapter ungated --ce_ignore 1 --out <runs>/line2_ungated_s44；训练完立即依次运行 python -u -X utf8 official_planet_clean.py --run <runs>/line2_ungated_s44 与 python -u -X utf8 line2_eval_1202.py --run <runs>/line2_ungated_s44，然后回传。",
+        "按“执行顺序”一栏穿插（修正版臂的命令见 yi-snt-clean-s44-1202）：每次只跑一个训练，不打断正在跑的臂；中断带原参数加 --resume；不删任何已有结果；权重留本机，每 10 轮检查点保留。",
+        "每个臂跑完就回传（任务书“回传”一节），不要攒着。"
+      ]
+    },
     {
       "编号": "yi-snt-clean-s44-1202",
       "状态": "12-02 组长新派发：显卡空闲，立即启动（本条优先）；替代 yi-snt-clean-s44-1127 中尚未执行的部分",
@@ -1440,6 +1467,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-line2-s44-1202",
     "yi-snt-clean-s44-1202",
     "yi-trajswitch-multitest-s44-1130",
     "yi-trajswitch-muds-s44-1130"
@@ -1448,7 +1476,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "12 月 2 日组长最新安排：用户要求显卡不能空闲。立即执行队列第一条（修正版同头消融），组长今天还会发布第二条线新方法的条目，按各条写明的插队规则衔接；正在跑的训练不要中断。",
+  "当前优先级说明": "12 月 2 日组长最新安排（用户要求显卡不能空闲）：队列前两条穿插执行——clean_h3 → line2_route → clean_none → clean_h0 → line2_obs → line2_ceonly → line2_ungated → clean_h2 → clean_hdir（种子 44）；正在跑的训练不要中断。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
