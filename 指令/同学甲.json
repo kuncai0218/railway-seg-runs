@@ -20,7 +20,7 @@
   "队列": [
     {
       "编号": "jia-planet-relation-raw-s42-1203",
-      "状态": "12-03 用户授权，新结构首轮单种子正式训练，现有健康作业完成后接续。",
+      "状态": "待执行",
       "更新时间": "2026-12-03T03:36:25+08:00",
       "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_py39.zip",
       "实验包SHA256": "e19e61273c35f22feb64f201946301e4144068c156989daadcdbece8ce82d4f5",
@@ -38,7 +38,12 @@
         "回报 config_snt.json 中实际 split.json 和模型源码哈希、首个epoch及其后每小时进度。完工回传 config、epochs、status、dev_val_summary；本轮开发只用 val_in/val_out。"
       ],
       "原包SHA256": "d84ad0da656fd24664fc4546c136485baea0ec5d98147173f2569263c04186d7",
-      "兼容说明": "Python 3.9 可直接导入。三个文件只延迟求值类型标注，模型运算、参数、任务号和划分相同。已有进程若正常推进，沿用原包；新开任务用此包。"
+      "兼容说明": "Python 3.9 可直接导入。三个文件只延迟求值类型标注，模型运算、参数、任务号和划分相同。已有进程若正常推进，沿用原包；新开任务用此包。",
+      "任务书": "tasks/den_planet_state_evidence_1203.md",
+      "说明": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/tasks/den_planet_state_evidence_1203.md",
+      "实验包备用": "https://cdn.jsdelivr.net/gh/kuncai0218/railway-seg-runs@3d1338b10f7a6252c540e34ec1da491dfbeb1bc0/patches/den_planet_state_evidence_1203_py39.zip",
+      "字节": 21625,
+      "用户授权": "12月3日组长明确授权同学甲乙启动本项，已有健康任务先完成。"
     },
     {
       "编号": "jia-line2-cancel-1202",
