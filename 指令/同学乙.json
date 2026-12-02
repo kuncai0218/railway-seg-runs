@@ -19,8 +19,8 @@
       "编号": "yi-planet-ordinary-reference-s42-1203",
       "状态": "12-03 用户授权，新结构首轮单种子正式训练，现有健康作业完成后接续。",
       "更新时间": "2026-12-03T03:36:25+08:00",
-      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_v1.zip",
-      "实验包SHA256": "d84ad0da656fd24664fc4546c136485baea0ec5d98147173f2569263c04186d7",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_py39.zip",
+      "实验包SHA256": "e19e61273c35f22feb64f201946301e4144068c156989daadcdbece8ce82d4f5",
       "数据与预算": "作者 DEN-Planet，单源四波段、8期，seed42，120轮，余弦T_max=250。",
       "arm": "ordinary_reference",
       "研究目标": "同一四臂比较：八期两两取证能否找出跨区原来整片漏报的位置并正确命名前后地类。",
@@ -28,12 +28,14 @@
       "收到即回执": "请现在向原状态话题发『收到 yi-planet-ordinary-reference-s42-1203』，回报 main 提交、当前/前置任务；正式训练第1、25步分别报 PID、创建时间、GPU、日志步数。",
       "步骤": [
         "沿用刚完成或正在跑的 clean Planet 臂的 Python 环境、SNT_T34_DIR、SNT_HERE_DIR、ST3D_REPO、T34_DATA 和 T34_CACHE。",
-        "下载并校验上面的小代码包，解压到独立目录。只取代码，使用本机已有作者数据。保留其他项目任务及既有训练产物。",
+        "下载并校验上面的小代码包，解压到独立目录。只取代码，使用本机已有作者数据。保留其他项目任务及既有训练产物。 GitHub 直读失败可按本提交固定版本从既有 jsDelivr 镜像取同路径，并校验完整SHA256。",
         "空位先用该训练环境运行 python -u -X utf8 run_arm.py --arm ordinary_reference --out smoke_ordinary_reference_1203 --smoke。确认有两次真实更新后运行下一行。",
         "python -u -X utf8 run_arm.py --arm ordinary_reference --out planet_ordinary_reference_s42_1203",
         "冒烟与正式输出必须是不同目录。正式训练是120轮，冒烟的两步不计入正式预算。已在运行就续观测；异常退出且有完整 last.pth 时沿用原目录加 --resume。",
         "回报 config_snt.json 中实际 split.json 和模型源码哈希、首个epoch及其后每小时进度。完工回传 config、epochs、status、dev_val_summary；本轮开发只用 val_in/val_out。"
-      ]
+      ],
+      "原包SHA256": "d84ad0da656fd24664fc4546c136485baea0ec5d98147173f2569263c04186d7",
+      "兼容说明": "Python 3.9 可直接导入。三个文件只延迟求值类型标注，模型运算、参数、任务号和划分相同。已有进程若正常推进，沿用原包；新开任务用此包。"
     },
     {
       "编号": "yi-line2-cancel-1202",
