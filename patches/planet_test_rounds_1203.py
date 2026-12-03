@@ -159,7 +159,7 @@ def main():
                 for index, batch in enumerate(dm.get_test_loader(), start=1):
                     x, pos = batch["data"].to(args.device), batch["positions"].to(args.device)
                     gt = batch["gt"].numpy()
-                    areas = [str(ds.sits_ids[i]) for i in batch["idx"].tolist()] if name == "test_out" else None
+                    areas = [str(ds.sits_ids[int(i)]) for i in batch["idx"]] if name == "test_out" else None
                     for (_, _, model, _, _), acc in active:
                         prediction = model(x, pos).argmax(2).cpu().numpy().astype(np.uint8)
                         acc.update(prediction, gt, aoi_names=areas)
@@ -170,7 +170,7 @@ def main():
                 raise ValueError("Test loader did not finish the declared number of blocks.")
             for (run, _, _, doc, target), acc in active:
                 metrics = acc.compute(include_per_aoi=name == "test_out")
-                doc["results"][name] = {"tiles": count, "metrics": metrics,
+                doc["results"][name] = {"tiles": count, "metrics": metrics, "script_sha256": provenance["script_sha256"],
                                         "finished": datetime.now().astimezone().isoformat(timespec="seconds")}
                 save_json(target, doc)
                 print(f"[{epoch:03d}] {name} {run.name} " +

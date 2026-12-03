@@ -2,7 +2,7 @@
 
 应组长要求，评估已完成的种子 42 训练。甲评只学同类关系，乙评普通融合加漂移校正。作者的 test_in 共 110 块，test_out 共 640 块，单图块推理。固定第 30、60、90、120 轮均评两个测试划分。额外权重由各自验证 mIoU 选取。
 
-从 patches/planet_test_rounds_1203.py 获取评测脚本。文件为 9054 字节，SHA256 为 b2bf02e11c8489f3d34d3014da2f5a28c8f9a3776e0a5954d80cf33c10817ab2。调用上一组的环境、训练源码目录与数据目录。
+从 patches/planet_test_rounds_1203.py 获取评测脚本。文件为 9096 字节，SHA256 为 117115886c8d258a6d68c14b46aa9a6c1696b066fc7bd8de752bf5640266498f。调用上一组的环境、训练源码目录与数据目录。
 
     python -B -u -X utf8 planet_test_rounds_1203.py --code-dir 原代码目录 --run 已完成的正式训练目录 --out official_rounds_1203 --epochs 30 60 90 120 --include-selected --device cuda:0
 
