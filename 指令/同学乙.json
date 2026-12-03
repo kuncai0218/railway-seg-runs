@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-03T15:41:07+08:00",
+  "更新时间": "2026-12-03T15:50:22+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,34 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-planet-official-rounds-s42-1203",
+      "状态": "待执行",
+      "更新时间": "2026-12-03T15:50:22+08:00",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_py39.zip",
+      "实验包SHA256": "e19e61273c35f22feb64f201946301e4144068c156989daadcdbece8ce82d4f5",
+      "数据与预算": "固定30/60/90/120轮和验证mIoU选权，作者test_in/test_out，既有权重。",
+      "arm": "ordinary_reference",
+      "研究目标": "比较同一模型多个训练阶段的正式测试指标，补齐正式测试和开发验证的差异。",
+      "执行顺序": "空闲时立即评测，健康训练按现有队列推进；评测完接续先前已安排的同机对照。",
+      "收到即回执": "回报收到 yi-planet-official-rounds-s42-1203、原权重路径及首个实际测试日志进度。",
+      "步骤": [
+        "按 tasks/den_planet_official_rounds_1203.md 核对评测脚本 SHA256。",
+        "用已完成的权重跑第30、60、90、120轮，额外包括按验证mIoU选定的权重。",
+        "回报各轮同区/跨区的三项指标，完工回传结果JSON及SHA256。"
+      ],
+      "原包SHA256": "d84ad0da656fd24664fc4546c136485baea0ec5d98147173f2569263c04186d7",
+      "兼容说明": "Python 3.9 可直接导入。三个文件只延迟求值类型标注，模型运算、参数、任务号和划分相同。已有进程若正常推进，沿用原包；新开任务用此包。",
+      "任务书": "tasks/den_planet_official_rounds_1203.md",
+      "说明": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/tasks/den_planet_official_rounds_1203.md",
+      "实验包备用": "https://cdn.jsdelivr.net/gh/kuncai0218/railway-seg-runs@3d1338b10f7a6252c540e34ec1da491dfbeb1bc0/patches/den_planet_state_evidence_1203_py39.zip",
+      "字节": 21625,
+      "用户授权": "组长12月3日要求看多个轮次的测试情况。",
+      "实验续接说明": "沿用已验收的原训练代码与环境，把新小脚本放到独立评估目录。",
+      "评测脚本": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/planet_test_rounds_1203.py",
+      "评测脚本SHA256": "b2bf02e11c8489f3d34d3014da2f5a28c8f9a3776e0a5954d80cf33c10817ab2",
+      "评测脚本字节": 9054
+    },
     {
       "编号": "yi-planet-ordinary-raw-matched-s42-1203",
       "状态": "待执行",
@@ -1539,6 +1567,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-planet-official-rounds-s42-1203",
     "yi-planet-ordinary-raw-matched-s42-1203",
     "yi-line2-cancel-1202",
     "yi-snt-clean-s44-1202",
@@ -1549,7 +1578,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "先完成现有 GPU 作业及取证，接续同机普通融合对照 yi-planet-ordinary-raw-matched-s42-1203。",
+  "当前优先级说明": "优先验收现有模型多个检查点，既有同机对照继续排队。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1571,5 +1600,5 @@
   },
   "本轮批准范围_1130": "yi-trajswitch-muds-s44-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）",
   "本轮批准范围_1130_multitest": "yi-trajswitch-multitest-s44-1130（官方多轮测试授权 + 新包 10/30/60/90/120 存点）",
-  "本轮批准范围_1203": "yi-planet-ordinary-raw-matched-s42-1203"
+  "本轮批准范围_1203": "yi-planet-official-rounds-s42-1203"
 }
