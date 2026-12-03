@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-03T15:54:40+08:00",
+  "更新时间": "2026-12-04T02:50:56+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,25 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-planet-semantic-s42-1204",
+      "更新时间": "2026-12-04T02:50:56+08:00",
+      "状态": "待执行",
+      "arm": "semantic",
+      "任务书": "tasks/den_planet_factorial_1204.md",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_factorial_1204_v1.zip",
+      "实验包SHA256": "ff9eb1c5f545d2d764b859233311f42d858ae79e6b0d4e015225cfe54b862380",
+      "数据与预算": "作者 DEN-Planet 4 波段、8 期，种子42，FP32，120轮，余弦上限250，SCPC=0。",
+      "执行顺序": "本机已有健康训练先完成。GPU空闲即做本项两步检查并开始正式训练。",
+      "收到即回执": "向原 status 话题报告收到 yi-planet-semantic-s42-1204，随后报告正式PID及实际步数。",
+      "步骤": [
+        "沿用本机完成12月3日正式 Planet 的解释器、数据、缓存和五个环境路径。先到 status 话题回执任务号与当前GPU进程，再校验小代码包SHA256，解压到独立目录。同步请读本次版本，兼容 Python 3.9。",
+        "python -B -u -X utf8 train_spatial_correspondence.py --arm semantic --seed 42 --workers 0 --device cuda:0 --smoke --out smoke_planet_semantic_s42_1204",
+        "python -B -u -X utf8 train_spatial_correspondence.py --arm semantic --seed 42 --workers 0 --device cuda:0 --out planet_semantic_s42_1204",
+        "沿用本机上次成功的持久方式启动并保存stdout/stderr，回报正式训练进程创建时间、GPU型号、显存及训练日志两次真实推进的步数。已有本编号训练或结果时只核验，不重复开。",
+        "若先前的120轮训练还有已安排的权重回传，保留该任务及结果。训练结束回传 config_snt.json、epochs.json、status.json；保留每10轮、按同/跨区验证mIoU最佳和末轮权重。按任务书导出验证网格；并按已有结果回传通道发送附件SHA与来源。"
+      ]
+    },
     {
       "编号": "yi-planet-official-rounds-s42-1203",
       "状态": "待执行",
@@ -1567,6 +1586,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-planet-semantic-s42-1204",
     "yi-planet-official-rounds-s42-1203",
     "yi-planet-ordinary-raw-matched-s42-1203",
     "yi-line2-cancel-1202",
@@ -1574,11 +1594,11 @@
     "yi-trajswitch-multitest-s44-1130",
     "yi-trajswitch-muds-s44-1130"
   ],
-  "本轮批准范围": "12月3日用户授权 yi-planet-ordinary-reference-s42-1203 接续当前健康作业。此前授权留档：11月29日用户授权调整和启动变化检测探索实验。该次明确授权 yi-den-planet-eventset-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
+  "本轮批准范围": "本轮并行探索已授权 yi-planet-semantic-s42-1204。此前授权留档：12月3日用户授权 yi-planet-ordinary-reference-s42-1203 接续当前健康作业。此前授权留档：11月29日用户授权调整和启动变化检测探索实验。该次明确授权 yi-den-planet-eventset-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "优先验收现有模型多个检查点，既有同机对照继续排队。",
+  "当前优先级说明": "GPU空闲优先启动 yi-planet-semantic-s42-1204，既有训练和未交付的历史结果照常收尾。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1600,5 +1620,6 @@
   },
   "本轮批准范围_1130": "yi-trajswitch-muds-s44-1130（单种子 120 轮，仅用既有本地数据与现有 GPU 资源）",
   "本轮批准范围_1130_multitest": "yi-trajswitch-multitest-s44-1130（官方多轮测试授权 + 新包 10/30/60/90/120 存点）",
-  "本轮批准范围_1203": "yi-planet-official-rounds-s42-1203"
+  "本轮批准范围_1203": "yi-planet-official-rounds-s42-1203",
+  "本轮批准范围_1204": "yi-planet-semantic-s42-1204"
 }
