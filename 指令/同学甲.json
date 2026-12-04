@@ -35,7 +35,8 @@
         "python -B -u -X utf8 train_spatial_correspondence.py --arm correspondence --seed 42 --workers 0 --device cuda:0 --out planet_correspondence_s42_1204",
         "沿用本机上次成功的持久方式启动并保存stdout/stderr，回报正式训练进程创建时间、GPU型号、显存及训练日志两次真实推进的步数。已有本编号训练或结果时只核验，不重复开。",
         "若先前的120轮训练还有已安排的权重回传，保留该任务及结果。训练结束回传 config_snt.json、epochs.json、status.json；保留每10轮、按同/跨区验证mIoU最佳和末轮权重。按任务书导出验证网格；并按已有结果回传通道发送附件SHA与来源。"
-      ]
+      ],
+      "阶段指标回传_1204": "请在下一次同步时，只读取当前正式训练的 epochs.json 和 status.json，截取已完成轮次。请在原 status-jia 话题回报最近 epoch/step、当前同区和跨区最佳 mIoU 轮次，并带上 epochs.json 轻量附件（或以文字回报第 43、60、93、100 轮的 val_in 和 val_out：mIoU、SCS、严格F1、变化查准/召回与两个植被裸土方向的严格召回）。附任务编号、读数时间与来源目录。训练原样继续，结束后照旧回传最终结果。"
     },
     {
       "编号": "jia-planet-official-rounds-s42-1203",
