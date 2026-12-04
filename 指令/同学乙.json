@@ -32,7 +32,8 @@
         "python -B -u -X utf8 train_spatial_correspondence.py --arm semantic --seed 42 --workers 0 --device cuda:0 --out planet_semantic_s42_1204",
         "沿用本机上次成功的持久方式启动并保存stdout/stderr，回报正式训练进程创建时间、GPU型号、显存及训练日志两次真实推进的步数。已有本编号训练或结果时只核验，不重复开。",
         "若先前的120轮训练还有已安排的权重回传，保留该任务及结果。训练结束回传 config_snt.json、epochs.json、status.json；保留每10轮、按同/跨区验证mIoU最佳和末轮权重。按任务书导出验证网格；并按已有结果回传通道发送附件SHA与来源。"
-      ]
+      ],
+      "阶段指标回传_1204": "给 DESKTOP-328CEJ0 当前豆包项目值守：请只读取本项正式训练已完成部分的 epochs.json 与 status.json，在原 status-yi 回报当前 epoch/step 和最佳同区/跨区 mIoU 轮次，将 epochs.json 快照作为小附件附上 SHA256 与时间。如果附件暂不可用，请报第 93、100 轮及跨区 mIoU 最佳轮的同区/跨区 mIoU、SCS、严格 F1，和跨区变化查准/召回、植被转裸土及裸土转植被严格召回。保持现有训练和输出，末轮照旧回传。"
     },
     {
       "编号": "yi-planet-official-rounds-s42-1203",
