@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-06T15:15:47+08:00",
+  "更新时间": "2026-12-07T02:04:03+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -16,8 +16,25 @@
   ],
   "队列": [
     {
-      "编号": "yi-planet-interval-full-s42-1206-v1",
+      "编号": "yi-planet-interval-full-s42-official-multi-1207-v1",
       "状态": "待执行",
+      "更新时间": "2026-12-07T02:04:03+08:00",
+      "执行主机": "DESKTOP-328CEJ0",
+      "关联": "yi-planet-interval-full-s42-1206-v1",
+      "任务书": "tasks/den_planet_interval_official_multi_1207.md",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/evaluate_planet_interval_timeline_1207.py",
+      "实验包SHA256": "8ca5fe455cedb824d21591b512fcb1fb47988f09d54aac9564cd29c35a1c0b13",
+      "大小字节": 11042,
+      "研究背景": "用户要求完整有向转移组按原八期原划分多轮次正式测试，并与原 A1＋H3 对照。乙机原训练已验收完成。",
+      "步骤": [
+        "按原status-yi回报收到任务、主机与main提交。",
+        "按任务书和脚本SHA运行原权重验收及六检查点测试，已启动则跟进其进展。",
+        "核对110/640块；及时回报首批以及完成结果JSON和校验值。权重保留在原处。"
+      ]
+    },
+    {
+      "编号": "yi-planet-interval-full-s42-1206-v1",
+      "状态": "已完成 120/120（2026-12-07 01:52:48，已验收 pWnEB5pip1G9）",
       "更新时间": "2026-12-06T15:15:47+08:00",
       "arm": "full",
       "任务书": "tasks/den_planet_interval_1206_v1.md",
@@ -1652,7 +1669,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
-    "yi-planet-interval-full-s42-1206-v1",
+    "yi-planet-interval-full-s42-official-multi-1207-v1",
     "yi-planet-endpoint-conflict-s42-v1",
     "yi-planet-semantic-formaltest-s42-1204",
     "yi-planet-semantic-s42-1204",
@@ -1667,7 +1684,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "用户12月6日最新安排：乙端优先执行 yi-planet-interval-full-s42-1206-v1。既有已完成作业保留。",
+  "当前优先级说明": "优先完成用户 12 月 7 日指定的完整有向转移组正式多轮测试。原训练 120 轮已验收。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1692,5 +1709,6 @@
   "本轮批准范围_1203": "yi-planet-official-rounds-s42-1203",
   "本轮批准范围_1204": "yi-planet-semantic-formaltest-s42-1204",
   "本轮批准范围_当期证据": "yi-planet-endpoint-conflict-s42-v1",
-  "本轮批准范围_双期定位1206": "yi-planet-interval-full-s42-1206-v1"
+  "本轮批准范围_双期定位1206": "yi-planet-interval-full-s42-1206-v1",
+  "本轮批准范围_1207多轮次正式测试": "完成的乙端完整有向转移，六个已定检查点只评测。"
 }
