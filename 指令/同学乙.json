@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-07T16:17:49+08:00",
+  "更新时间": "2026-12-07T20:20:00+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,26 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-planet-h3-nos0-s44-1207",
+      "状态": "待执行",
+      "更新时间": "2026-12-07T20:20:00+08:00",
+      "关联实验": "E023 / T36：DEN-Planet 完整版判决层去掉 3 米 + 12 米支路（head=h3_nos0），与本机已有 clean_h3_planet_s44 配对",
+      "本轮最高并发": 1,
+      "任务书": "tasks/den_planet_h3_nos0_1207.md",
+      "实验包": "沿用本机已解压的 pkg_snt_clean_1127.zip（h3_nos0 已在包内）；找不到原目录时重新下载：https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/pkg_snt_clean_1127.zip",
+      "实验包SHA256": "d31b1bdd645f8bdb23734b2e8f6a33181d1da273a37cfb6d0da933aa17c60d5a",
+      "精度": "FP32",
+      "收到即回执": "在原状态话题回执收到 yi-planet-h3-nos0-s44-1207、当前 main、CUDA 进程与显存；启动后回报正式 PID、创建时间和第 1/10 个真实训练步。",
+      "步骤": [
+        "这是用户 12-07 批准的消融：与本机 clean_h3_planet_s44 同环境、同数据缓存、同包，只把 --head h3 换成 --head h3_nos0，种子 44，其余参数一个不改。",
+        "已在运行的健康训练照常跑完；GPU 空闲后先冒烟：正式命令末尾加 --smoke_steps 20、--out 换成 _smoke_clean_h3_nos0_s44。横幅须为 head=h3_nos0 … total=1,734,897 new_params=47,657，不一致就停下回报横幅原文。",
+        "python -B -u -X utf8 train_snt.py --dataset planet --seed 44 --head h3_nos0 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --out <原 clean_h3 作业目录>/clean_h3_nos0_planet_s44",
+        "python -u -X utf8 official_planet_clean.py --run <原 clean_h3 作业目录>/clean_h3_nos0_planet_s44",
+        "中断后原参数加 --resume 续跑，不从头重开；不改参数、不换种子、不补第二个种子。",
+        "完成一个交一个：回传 config_snt.json、epochs.json、status.json、official_clean.json、4 个 midtest_ep*_test_*.json、日志尾 50 行，打 zip 附 SHA256；GitHub 不通走 ntfy 附件。权重留在本机。"
+      ]
+    },
     {
       "编号": "yi-planet-pse-write-frozen-replay-s42-1207",
       "状态": "完成",
@@ -1725,6 +1745,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-planet-h3-nos0-s44-1207",
     "yi-planet-pse-write-frozen-replay-s42-1207",
     "yi-planet-interval-full-frozen-factor-replay-1207",
     "yi-planet-pse-late-residual-s42-1207",
@@ -1742,7 +1763,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "已验收 PSE 后接 H3 正式结果及同权重开发回放。乙机等待后续登记的任务，旧完成项保留。",
+  "当前优先级说明": "12-07 用户批准：GPU 空闲先跑 yi-planet-h3-nos0-s44-1207（去支路消融，种子 44），之后再接 yi-planet-endpoint-conflict-s42-v1；已完成项保留。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
