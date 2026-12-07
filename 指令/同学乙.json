@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-08T04:36:42+08:00",
+  "更新时间": "2026-12-08T06:33:05+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -157,7 +157,7 @@
     {
       "编号": "yi-planet-semantic-formaltest-s42-1204",
       "更新时间": "2026-12-04T14:32:41+08:00",
-      "状态": "待执行",
+      "状态": "完成",
       "训练归档": "C:\\Users\\wh\\Desktop\\railway\\t34_runs\\planet_semantic_s42_1204",
       "arm": "semantic",
       "任务书": "tasks/den_planet_formaltest_1204.md",
@@ -176,12 +176,17 @@
       ],
       "增量脚本": "patches/den_planet_formaltest_1204/formal_test_grid.py",
       "脚本SHA256": "2554cc7acefc18943cd7307afb39766fd3f0a9bfb654dfc3548e4bcc10e0d9e8",
-      "收到即回执": "回复完整任务号、启动情况。先回原始native.json，再回4个NPZ。"
+      "收到即回执": "回复完整任务号、启动情况。先回原始native.json，再回4个NPZ。",
+      "交付复核_1208": {
+        "原包": "yi_3650f82a36d0_yi_semantic_official_complete.zip",
+        "SHA256": "3650f82a36d0c415573cd7ec285331642753eb1b527aceb9dbbc3a0eb233ae3c",
+        "证据": "乙机 complete.json 任务号一致，双域验证选轮和第120轮各110/640块，第30/60/90轮双域与4份网格齐，包内7个成员哈希通过。"
+      }
     },
     {
       "编号": "yi-planet-semantic-s42-1204",
       "更新时间": "2026-12-04T02:50:56+08:00",
-      "状态": "待执行",
+      "状态": "完成",
       "arm": "semantic",
       "任务书": "tasks/den_planet_factorial_1204.md",
       "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_factorial_1204_v1.zip",
@@ -196,11 +201,16 @@
         "沿用本机上次成功的持久方式启动并保存stdout/stderr，回报正式训练进程创建时间、GPU型号、显存及训练日志两次真实推进的步数。已有本编号训练或结果时只核验，不重复开。",
         "若先前的120轮训练还有已安排的权重回传，保留该任务及结果。训练结束回传 config_snt.json、epochs.json、status.json；保留每10轮、按同/跨区验证mIoU最佳和末轮权重。按任务书导出验证网格；并按已有结果回传通道发送附件SHA与来源。"
       ],
-      "阶段指标回传_1204": "给 DESKTOP-328CEJ0 当前豆包项目值守：请只读取本项正式训练已完成部分的 epochs.json 与 status.json，在原 status-yi 回报当前 epoch/step 和最佳同区/跨区 mIoU 轮次，将 epochs.json 快照作为小附件附上 SHA256 与时间。如果附件暂不可用，请报第 93、100 轮及跨区 mIoU 最佳轮的同区/跨区 mIoU、SCS、严格 F1，和跨区变化查准/召回、植被转裸土及裸土转植被严格召回。保持现有训练和输出，末轮照旧回传。"
+      "阶段指标回传_1204": "给 DESKTOP-328CEJ0 当前豆包项目值守：请只读取本项正式训练已完成部分的 epochs.json 与 status.json，在原 status-yi 回报当前 epoch/step 和最佳同区/跨区 mIoU 轮次，将 epochs.json 快照作为小附件附上 SHA256 与时间。如果附件暂不可用，请报第 93、100 轮及跨区 mIoU 最佳轮的同区/跨区 mIoU、SCS、严格 F1，和跨区变化查准/召回、植被转裸土及裸土转植被严格召回。保持现有训练和输出，末轮照旧回传。",
+      "交付复核_1208": {
+        "原包": "yi_planet_semantic_s42_1204_complete_1204.zip",
+        "SHA256": "130ff3ae5fa90d73d008dbc7ddff89edab112ea5d40d0c82c6953738bfa815d0",
+        "证据": "乙机 semantic 种子42，连续1至120轮，训练完成且启动器退出码0，包内7个成员哈希通过。"
+      }
     },
     {
       "编号": "yi-planet-official-rounds-s42-1203",
-      "状态": "待执行",
+      "状态": "完成",
       "更新时间": "2026-12-03T15:54:40+08:00",
       "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_py39.zip",
       "实验包SHA256": "e19e61273c35f22feb64f201946301e4144068c156989daadcdbece8ce82d4f5",
@@ -224,11 +234,16 @@
       "实验续接说明": "沿用已验收的原训练代码与环境，把新小脚本放到独立评估目录。",
       "评测脚本": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/planet_test_rounds_1203.py",
       "评测脚本SHA256": "117115886c8d258a6d68c14b46aa9a6c1696b066fc7bd8de752bf5640266498f",
-      "评测脚本字节": 9096
+      "评测脚本字节": 9096,
+      "交付复核_1208": {
+        "原包": "peer_dde9b26fe28b.zip",
+        "SHA256": "dde9b26fe28b9fdb0cd9c460cca174b0e36001d36866bf85041447f0d4cc2c1f",
+        "证据": "乙机 ordinary_reference 种子42，第30/60/84/90/120轮同区110、跨区640块，10个成员哈希通过，原回执 cgbJph6UC0ZY。"
+      }
     },
     {
       "编号": "yi-planet-ordinary-raw-matched-s42-1203",
-      "状态": "待执行",
+      "状态": "完成",
       "更新时间": "2026-12-03T15:41:07+08:00",
       "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_state_evidence_1203_py39.zip",
       "实验包SHA256": "e19e61273c35f22feb64f201946301e4144068c156989daadcdbece8ce82d4f5",
@@ -250,7 +265,12 @@
       "实验包备用": "https://cdn.jsdelivr.net/gh/kuncai0218/railway-seg-runs@3d1338b10f7a6252c540e34ec1da491dfbeb1bc0/patches/den_planet_state_evidence_1203_py39.zip",
       "字节": 21625,
       "用户授权": "沿用用户要求的本机及甲乙现有 GPU 接续探索和公平对照。",
-      "实验续接说明": "复用本机已验证的冻结训练包。空闲后跑各自同机控制，乙先完成现有两轮复核。"
+      "实验续接说明": "复用本机已验证的冻结训练包。空闲后跑各自同机控制，乙先完成现有两轮复核。",
+      "交付复核_1208": {
+        "原包": "yi_planet_ordinary_raw_s42_1204_results.zip",
+        "SHA256": "2291939b936a9abb037e8c8511c2855965aff6f6ac92d9e184b49512f874ad9e",
+        "证据": "乙机 same_device_1203 对应种子42、ordinary_raw；连续1至120轮，status=complete，配置、逐轮、状态及开发验证摘要齐。"
+      }
     },
     {
       "编号": "yi-planet-ordinary-reference-s42-1203",
@@ -1767,7 +1787,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户已允许更长研究；旧11/14不是硬截止，原协议照做，无需重新问用户。",
   "T22当前修订": "v2",
-  "当前优先级说明": "乙机继续 yi-planet-h3-nos0-s44-1207 的原训练和后接正式测试。yi-planet-endpoint-conflict-s42-v1 已于 12-06 完成并回传，按完成项跳过。",
+  "当前优先级说明": "乙机继续 yi-planet-h3-nos0-s44-1207 的原训练和后接正式测试。yi-planet-endpoint-conflict-s42-v1 已于 12-06 完成并回传，按完成项跳过。 12月3日至4日的四个种子42历史项也已按原交付包核销，均按完成项跳过。",
   "本轮批准范围_1129": "yi-muds-swin-s42-1129",
   "11月29日调整前批准范围": "用户 11-26 明确授权补 MUDS 对照。按 yi-muds-pse-m3-s44-1126 执行，正式测试使用作者适配版，任何原版复用均须写明实际配置。",
   "Multi-UTAE单种子筛选_1129": {
