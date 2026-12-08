@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-09T00:15:56+08:00",
+  "更新时间": "2026-12-09T01:14:23+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -20,10 +20,11 @@
       "状态": "待领取。CPU 只读执行，先第 15 轮再第 120 轮。",
       "发布时间": "2026-12-09T00:15:56+08:00",
       "关联实验": "DEN-Planet 去掉 3 米与 12 米支路。检验纯 Planet 光谱线索能否在同误报量下多判对严格转移。",
-      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/8cbcf27c65dbd900ac4044c9deeb906f7e44a691/patches/planet_frozen_replay_1209.zip",
-      "实验包SHA256": "60be7f13cb0f9bc2225bfcfd2a5726abc58f8e95f7478359522f26db1d3185a8",
-      "实验包大小": 26460,
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/b7a4d03cfca3d04c87e58bfe7a15b69dcf59a601/patches/planet_frozen_replay_native_1209.zip",
+      "实验包SHA256": "a999fb086b5a6f00242d934cd92e0cf608271bb0f5eed026bd2fb6e3b67ab865",
+      "实验包大小": 19215,
       "步骤": [
+        "现有任务的代码修订：云端发现原包最后有极少像元时点与模型原生解码不一致，现统一调用冻结模型的原生边缘解码。还未启动的轮次用本包，原包正在跑时先保留现场与日志，若核验失败仅重跑失败轮次。无需重复启动。",
         "收到先回执 yi-planet-h3-nos0-val-replay-1209、当前 main 以及包 SHA256。使用原训练的 Python 环境和路径变量，读取原 Planet 数据和缓存。已在本机用原 H3 核验解包后能按相同分割和基线跑通。",
         "另建小目录，解压代码包。沿用已完成的 seed 44、head=h3_nos0、scpc=0 的原始权重和 config_snt.json，核对 config SHA256 为 36a0b5367d6709d8b4e18f4f3281b804fd4777a1625d3af3f1fa56da6011f103。原训练目录保持只读。",
         "串行跑下列两个命令。记录合适的 Python 完整路径、PID、启动时间和日志，输出放新目录。第 15 轮打完先回一个结果再做第 120 轮。",
@@ -32,7 +33,8 @@
         "自动按固定八期读取 110 块同区开发数据校准统一门槛，再评 640 块跨区开发数据。看日志 Frozen calibration 和 val_out 的累计块数，结果要求 state=complete、completed_val_out_tiles=640、native_pixel_disagreements=0。仅用 CPU，不重新训练或跑正式测试。",
         "每轮完成后通过原状态通道交回 JSON 和启动／结束日志尾，注明实际轮次、已评块数、结果 SHA256、权重和 split SHA。若回传支持 JSON 附件，直接附该 JSON。保留其他训练、队列及 VPN 设置，权重和影像留在原路径。"
       ],
-      "无需二次许可": true
+      "无需二次许可": true,
+      "更新时间": "2026-12-09T01:14:23+08:00"
     },
     {
       "编号": "yi-planet-h3-nos0-readback-1208",
