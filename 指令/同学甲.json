@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-10T00:40:00+08:00",
+  "更新时间": "2026-12-10T02:50:00+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -18,6 +18,28 @@
     "jia-mutae-planet-s43-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "jia-planet-h3-unified-s43-1210",
+      "状态": "新派发：与 E030 两个臂并跑（第三个并发），立即执行",
+      "发布时间": "2026-12-10T02:50:00+08:00",
+      "关联实验": "E031：DEN-Planet 统一配方底座。H3（带支路、scpc 0）判决头学习率与骨干同为 1e-4、加辐射增强，种子 43，120 轮。组长本机跑种子 42（已开跑），甲种子 43、乙种子 44。",
+      "为什么": "Planet 上两个旧底座一个是判决头 3e-4 加增强、一个是 1e-4 不加增强，数字不能互比；用户 12-10 同意统一成 1e-4 加增强，补齐三个种子作统一底座。",
+      "用户授权": "2026-12-10 02:1x 用户“补上”；02:4x 用户“甲乙均可用”",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/pkg_snt_v2_1_1123.zip",
+      "实验包SHA256": "4f83ce457f4c459135e7d587d629e5db5221096b29c8a46043700ce236b667b9",
+      "本轮最高并发": 3,
+      "精度": "FP32（不开 bf16 / amp）",
+      "收到即回执": "在原状态话题回「收到 jia-planet-h3-unified-s43-1210」，附当前 main 提交号、包或 train_snt.py 的 SHA256 校验结果、CUDA 进程与显存。",
+      "步骤": [
+        "收到先回执。不打断正在跑的 E030（MUDS 去支路）两个臂；本条作为第三个并发训练同时跑。显存或内存不够就停下回报，不要挤掉 MUDS。",
+        "实验包用 11-23 的 SNT v2.1 包：下载后核对 SHA256 = 4f83ce457f4c459135e7d587d629e5db5221096b29c8a46043700ce236b667b9（本机若已有 snt_1123_v2/ 且 train_snt.py 的 SHA256 以 52f1c2ea051b 开头，可直接用，不必重下）。解压到新目录，不覆盖旧目录。",
+        "环境变量沿用之前跑 SNT v2.1 时那一套（SNT_T34_DIR、SNT_HERE_DIR 指向 t34_peer_1119；T34_DATA、T34_CACHE 与 PSE+BN 相同）。不升级 torch。",
+        "冒烟（必须先做）：python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head h3 --scpc 0 --rad_aug 1 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --eval_aoi_bank 0 --smoke_steps 20 --out <runs>/_smoke_p2_h3_lr1e4_rad1_s43；横幅须为 [SNT-v2.1]，total=1,747,313。不符就停下原文回报。",
+        "正式训练 120 轮（T_max=250 余弦必须保持）：python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head h3 --scpc 0 --rad_aug 1 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --eval_aoi_bank 0 --out <runs>/p2_h3_lr1e4_rad1_s43；中断加 --resume。不要传 --run_official_test，测试集不碰，训练完也不跑任何测试。",
+        "完成后回传：config_snt.json、epochs.json、status.json、日志尾 50 行打 zip 附 SHA256；权重不上传，留本机。GitHub 不通走 ntfy 附件，下一条状态消息再带一次。"
+      ],
+      "无需二次许可": true
+    },
     {
       "编号": "jia-muds-nos0-s43-1210",
       "状态": "新派发：显卡空闲，立即执行（当前优先）",
