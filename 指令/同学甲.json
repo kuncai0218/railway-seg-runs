@@ -1462,5 +1462,5 @@
   "本轮批准范围_1203": "jia-planet-official-rounds-s42-1203",
   "本轮批准范围_1204": "jia-planet-correspondence-formaltest-s42-1204",
   "本轮批准范围_当期证据": "jia-planet-endpoint-fixed-s42-v1",
-  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。"
+  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。20:40 追加口径规则：Planet 旧模型线（config version snt_v2.1_1123）只能用 scripts\\snt_1123_v2\\midtest_v2.py（SHA256 F6D07C17…）测；line2_1202 修正版 midtest 只能测修正版模型，混用 sF1 差约 3pp。你 11-28 那批 s43 official 属旧码，保持不动。"
 }
