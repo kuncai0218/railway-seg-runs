@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-11T18:30:00+08:00",
+  "更新时间": "2026-12-11T20:30:00+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -15,6 +15,27 @@
     "yi-mutae-planet-s44-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "yi-planet-p2-s44-oldcode-1211",
+      "状态": "置顶待执行（收到即做；不打断 muds_nos0_m3_s42 训练）",
+      "发布时间": "2026-12-11T20:30:00+08:00",
+      "关联实验": "E031 统一底座：p2_h3_lr1e4_rad1_s44（config version 为 snt_v2.1_1123，属旧模型线；组长本机同配方跑 s42）。",
+      "为什么": "你 19:20 交的 Planet official 用的是 line2_1202 修正版 midtest（entry SHA256 0ACA7B88…），但该臂 config 是 snt_v2.1_1123，属旧模型；official_planet_old.py 首行写明「修正版代码改了端点证据的算法，不能拿来测旧模型」。组长本机 p2_h3_lr1e4_rad1_s42 用的是旧 midtest（F6D07C17…）。同一份权重 ep120 两种代码实测：test_in 57.96/45.45 → 55.11/46.58（sF1 −2.85）、test_out 24.79 → 27.79（sF1 +3.00）、test_out SCS 21.85 → 24.85（+3.00），差值与支路效应同量级。口径不统一，s42 与 s44 不能配对比较，须用旧代码重测。",
+      "组长本机实测凭证": "旧码 ep120 in 59.2490/45.4466/57.9617、out 40.0376/21.8480/24.7907；修正码同权重 in 58.8310/46.5753/55.1079、out 40.1820/24.8510/27.7853（D:\\Railway_project\\work\\公开数据_1102\\runs_snt_v2\\p2_h3_lr1e4_rad1_s42_codecheck_1211）。",
+      "随包文件": "指令\\工具\\official_planet_old.py，SHA256 a318699222a5002c1115c1b3952480b6feae318d696bb9a9dbb8960c552ed1e9",
+      "收到即回执": "在原状态话题回「收到 yi-planet-p2-s44-oldcode-1211」，附当前 main 提交号、C:\\Users\\wh\\Desktop\\railway\\scripts\\snt_1123_v2\\midtest_v2.py 的实际 SHA256、CUDA 进程与显存。",
+      "步骤": [
+        "核验旧 midtest：scripts\\snt_1123_v2\\midtest_v2.py 的 SHA256 必须等于 f6d07c17cfa8a2f2cb835d4eae8b520b23255ed2a547ba17de7229974ba80ab6。若缺失或不一致，用随包副本放到该路径，并先回报原文件 hash。",
+        "把随包 official_planet_old.py 放到 C:\\Users\\wh\\Desktop\\railway\\scripts\\snt_1127_clean\\official_planet_old.py（脚本按 HERE.parent\\snt_1123_v2\\midtest_v2.py 定位旧 midtest）。",
+        "先把 19:20 那批 12 个 midtest_ep*_test_*.json 与 official_test.json、official_test_multi.json 全部改名加前缀 newcode_（保留、不删不覆盖），避免旧脚本按同名幂等跳过。",
+        "跑：python -B -u -X utf8 scripts\\snt_1127_clean\\official_planet_old.py --run C:\\Users\\wh\\Desktop\\railway\\t34_runs\\p2_h3_lr1e4_rad1_s44 。选轮只读 status.json 的 best（in=98、out=95），另测末轮 120；测试集只读一次。",
+        "不打断 muds_nos0_m3_s42 训练；显存紧就排在它之后。完成回传后，再按原计划接 m3_s42 的正式测试。"
+      ],
+      "交付": [
+        "官方结果包 zip：official_old.json + midtest_ep098_test_in / ep095_test_out / ep120_test_in / ep120_test_out 四个 json。",
+        "回报每个权重的 SHA256、entry_sha256、运行耗时与 rc；rc≠0 原文回报 stderr 末 20 行，不伪造数字。"
+      ]
+    },
     {
       "编号": "yi-planet-h3-unified-s44-1210",
       "状态": "取消（立即停止）",
@@ -1898,6 +1919,7 @@
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
   "当前执行优先": [
+    "yi-planet-p2-s44-oldcode-1211",
     "yi-muds-official-all-1211",
     "yi-planet-h3-nos0-val-replay-1209"
   ],
@@ -1952,5 +1974,5 @@
   },
   "本轮只读回传_1208": "yi-planet-h3-nos0-readback-1208 是已完成 T36 的权重归档请求，仅 CPU 接收，原训练队列照常。",
   "本轮只读回放_1209": "先由持权重的乙机就地回放两轮，不依赖原私密权重附件下载。",
-  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。"
+  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。20:30 追加：乙 p2_h3_lr1e4_rad1_s44 的 Planet 正式测试口径不符（用修正版 midtest 测旧模型 snt_v2.1_1123），按 yi-planet-p2-s44-oldcode-1211 用旧代码重测；19:20 那批结果标记作废但文件保留（改名 newcode_ 前缀）。"
 }
