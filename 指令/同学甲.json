@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-10T12:55:00+08:00",
+  "更新时间": "2026-12-11T18:30:00+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -1405,10 +1405,25 @@
       ],
       "回执": "状态话题回「收到 jia-st3d-orig-s43-weights-1210」，之后每交一个文件写文件名、大小、SHA256；全部交完写「jia-st3d-orig-s43-weights-1210 完成」。",
       "无需二次许可": true
+    },
+    {
+      "编号": "jia-muds-official-all-1211",
+      "更新时间": "2026-12-11T18:30:00+08:00",
+      "状态": "立即执行（组长 12-11 18:30：覆盖 12-10 18:00 的「测试集不碰」，全部已完成作业补正式双域测试）",
+      "关联实验": "E030 甲机三臂：muds_nos0_m3_s43（250/250 完成）、muds_clean_h3_s43、muds_nos0_h3_s43",
+      "步骤": [
+        "收到立即在原状态话题回「收到 jia-muds-official-all-1211」，附三个作业目录实际路径、status.json 的 phase/epoch、是否已有 official_test.json（或同义正式测试 JSON）。",
+        "对缺正式测试的作业，按 jia-muds-s43-done-test-1127 的同一入口补正式测试：同区 test_in 80 块、跨区 test_out 640 块；同区、跨区各按验证集 mIoU 选轮（不看测试集），另报固定第 120 轮与末轮 250；不重训、不改配方、不覆盖任何已有结果文件。",
+        "顺序：先 muds_nos0_m3_s43，再 muds_clean_h3_s43、muds_nos0_h3_s43。GPU 上有别的任务也照常只加测试进程，显存不够就串行。",
+        "每个作业完成立即回传：official_test.json、test_selected_checkpoints.json、选中权重文件名/大小/SHA256，正文写同区/跨区 mIoU、SCS、严格 F1 与选中轮次。",
+        "缺 test 数据或权重不全就发具体报错、实际数据路径与缺失文件名，不许用验证集数字替代正式测试；同一项失败两次就停下报告。",
+        "本条优先于队列里其他旧「待执行」条目；完成后按原「当前执行优先」继续。"
+      ]
     }
   ],
   "本轮批准范围": "用户已授权当前实验 jia-planet-endpoint-fixed-s42-v1。此前范围：jia-planet-correspondence-formaltest-s42-1204。此前授权留档：本轮并行探索已授权 jia-planet-correspondence-s42-1204。此前授权留档：12月3日用户授权 jia-planet-relation-raw-s42-1203 接续当前健康作业。此前授权留档：11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "当前执行优先": [
+    "jia-muds-official-all-1211",
     "jia-planet-endpoint-fixed-s42-v1",
     "jia-planet-correspondence-formaltest-s42-1204",
     "jia-planet-correspondence-s42-1204",
@@ -1446,5 +1461,6 @@
   "本轮批准范围_1130_multitest": "jia-trajswitch-multitest-s44s42-1130（官方多轮测试授权 + 新包 10/30/60/90/120 存点）",
   "本轮批准范围_1203": "jia-planet-official-rounds-s42-1203",
   "本轮批准范围_1204": "jia-planet-correspondence-formaltest-s42-1204",
-  "本轮批准范围_当期证据": "jia-planet-endpoint-fixed-s42-v1"
+  "本轮批准范围_当期证据": "jia-planet-endpoint-fixed-s42-v1",
+  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。"
 }
