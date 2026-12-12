@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-11T18:30:00+08:00",
+  "更新时间": "2026-12-13T03:57:58+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 jia-t34-pair-s43-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "jia-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -18,6 +18,30 @@
     "jia-mutae-planet-s43-1127 已结束单种子筛选，撤销启动、续跑和补测。若训练仍在运行，在最近完整检查点保存后结束该作业，停用仅与该任务关联的自动续跑入口，并回报轮次、PID退出或已未启动的证据。保持其他探索任务正常推进。"
   ],
   "队列": [
+    {
+      "编号": "jia-den8-core-s42-1213",
+      "状态": "置顶待执行，现已批准。收到即核查、空闲立即启动，先主方法再并行对照。",
+      "发布时间": "2026-12-13T03:57:58+08:00",
+      "关联实验": "DEN-Planet 固定原八期四波段，整主干重训，种子42，order / counts",
+      "用户授权": "12月13日用户明确要求保持原八期，立即启用本机和甲乙进行优先结构探索。本次已决定新任务，替代旧待命状态。",
+      "为什么": "检验可逆转移先后顺序。order 在12米解码器注入先离开后返回、先进入后离开的统计，counts 对照将两种先后对称化。两者保留同一方向分类和监督。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_planet_core_1213.zip",
+      "实验包SHA256": "7a93197703806bf90c6b52112ab930a799cbd3df26399f03e741af7c3937cb77",
+      "本轮最高并发": 2,
+      "精度": "FP32，沿用已有 T34/SNT Planet 可用环境，记录 torch/CUDA 版本，不改系统设置。",
+      "收到即回执": "请立即在既有状态话题回执编号、主分支哈希、实时时间、GPU与当前训练。分开发收到、冒烟、正式首步、100步、首轮验证和后续进度。",
+      "步骤": [
+        "先查实际进程、GPU、目录与已有任务。只运行本次编号。本轮不重复启动任何旧实验，不打断健康训练。旧待命、旧取消和停止均不影响本次新任务。不要仅轮询已结束的旧队列。",
+        "用已有协作仓库按主分支最新提交取本小包。校验 SHA256，解压到独立新目录（内含 start_pair.py）。不覆盖已有目录。若 raw 尚有缓存，用该提交哈希代替 main。",
+        "沿用先前成功的 Planet SNT/T34 路径和解释器。SNT_T34_DIR、SNT_HERE_DIR 指向本机原 t34_peer_1119 等目录，ST3D_REPO 明确指向含 configs/dynamicearthnet.yaml 的 upstream 根，T34_DATA 指到有 split.json 的 DynamicEarthNet 目录，T34_CACHE 指到含 DynamicEarthNet/train 和 val 分块的 cache 根。不要重下数据。若路径名不同请自行定位。",
+        "在解压目录用原训练解释器执行下方入口。将 <本机实验目录> 替换为本机已有可写且空间充足的 runs 根。先加 --check 核查，再去掉 --check 隐藏持久运行，输出日志重定向在包外，避免终端释放导致中断。",
+        "python -B -X utf8 -u start_pair.py jia --root \"<本机实验目录>/den8_core_jia_1213\" --slots 2",
+        "脚本自动分目录跑两轮各3步冒烟，首臂正式25步后按资源开第二臂。每臂120轮，余弦周期250和本机配对实验一致，batch 2，每轮1650步。若显存或主机资源不足用 --slots 1 串行，绝不重复开控制器或同名子进程。先保住首臂。",
+        "核实 queue.json 及 planet42_*/live.json 的正式训练PID创建时间、epoch/step、loss、显存、update1.json、data3。冒烟与正式结果分开。旧进程不在且有正式 last.pth 时可重跑原入口自动恢复。尚无完整断点的中断目录单独保留再重新起。遇错主动排查路径缓存环境，若需要改模型请回报错误原文。",
+        "每轮验证 in110/out640。完成后由脚本自动按各域验证mIoU最佳和120轮做正式双域测试，分别给出原始与本点读出。回传小型 config_snt、epochs、status、update、official_test_snt 等JSON及权重哈希，不传原始影像，不新增付费资源。"
+      ],
+      "无需二次许可": true
+    },
     {
       "编号": "jia-planet-h3-unified-s43-1210",
       "状态": "已取消（12-10 12:5x 组长：甲尚未开跑，改由组长本机接着种子 42 跑；甲不要启动。E030 四个臂照常）",
@@ -1421,8 +1445,9 @@
       ]
     }
   ],
-  "本轮批准范围": "用户已授权当前实验 jia-planet-endpoint-fixed-s42-v1。此前范围：jia-planet-correspondence-formaltest-s42-1204。此前授权留档：本轮并行探索已授权 jia-planet-correspondence-s42-1204。此前授权留档：12月3日用户授权 jia-planet-relation-raw-s42-1203 接续当前健康作业。此前授权留档：11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
+  "本轮批准范围": "jia-den8-core-s42-1213 已明确授权立刻启动，旧任务继续保留历史状态。此前记录 用户已授权当前实验 jia-planet-endpoint-fixed-s42-v1。此前范围：jia-planet-correspondence-formaltest-s42-1204。此前授权留档：本轮并行探索已授权 jia-planet-correspondence-s42-1204。此前授权留档：12月3日用户授权 jia-planet-relation-raw-s42-1203 接续当前健康作业。此前授权留档：11月29日用户授权调整和启动变化检测探索实验。该次明确授权 jia-den-planet-witness-s42-1129，保留新成果和可恢复的完整检查点。独立铁路任务照旧。",
   "当前执行优先": [
+    "jia-den8-core-s42-1213",
     "jia-muds-official-all-1211",
     "jia-planet-endpoint-fixed-s42-v1",
     "jia-planet-correspondence-formaltest-s42-1204",
@@ -1438,7 +1463,7 @@
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
   "研究时间授权": "用户允许更长研究；旧11/14不是硬截止。",
   "T22当前修订": "v2",
-  "当前优先级说明": "12-07 21:00 用户指示“甲先不用”：jia-planet-h3-nos0-s43-1207 暂停、不要启动。其余按原顺序；已在运行的任务照常收尾。",
+  "当前优先级说明": "jia-den8-core-s42-1213 当前唯一新增优先项，保持原固定八期，空闲立即执行。此前记录 12-07 21:00 用户指示“甲先不用”：jia-planet-h3-nos0-s43-1207 暂停、不要启动。其余按原顺序；已在运行的任务照常收尾。",
   "本轮批准范围_1129": "jia-den-planet-witness-s42-1129，使用现有资源。",
   "11月29日调整前批准范围": "承接已发布的 DEN-Planet 种子 43 固定转移与 Multi-UTAE 正式比较。MUDS 种子 43 已有三组正式结果。",
   "Multi-UTAE单种子筛选_1129": {
@@ -1462,5 +1487,6 @@
   "本轮批准范围_1203": "jia-planet-official-rounds-s42-1203",
   "本轮批准范围_1204": "jia-planet-correspondence-formaltest-s42-1204",
   "本轮批准范围_当期证据": "jia-planet-endpoint-fixed-s42-v1",
-  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。20:40 追加口径规则：Planet 旧模型线（config version snt_v2.1_1123）只能用 scripts\\snt_1123_v2\\midtest_v2.py（SHA256 F6D07C17…）测；line2_1202 修正版 midtest 只能测修正版模型，混用 sF1 差约 3pp。你 11-28 那批 s43 official 属旧码，保持不动。"
+  "本轮批准范围_1211": "2026-12-11 18:30 组长：全部已完成作业补正式双域测试——甲 muds_nos0_m3_s43 / muds_clean_h3_s43 / muds_nos0_h3_s43；乙 muds_clean_h3_s42 / muds_nos0_h3_s42 / muds_nos0_m3_s42（训完后）/ yi-planet-h3-unified-s44-1210。选轮仍只在验证集，测试只读一次。20:40 追加口径规则：Planet 旧模型线（config version snt_v2.1_1123）只能用 scripts\\snt_1123_v2\\midtest_v2.py（SHA256 F6D07C17…）测；line2_1202 修正版 midtest 只能测修正版模型，混用 sF1 差约 3pp。你 11-28 那批 s43 official 属旧码，保持不动。",
+  "本轮批准范围_1213": "12月13日用户明确要求保持原八期，立即启用本机和甲乙进行优先结构探索。本次已决定新任务，替代旧待命状态。 本端只新增 jia-den8-core-s42-1213。"
 }
