@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-16T03:51:53+08:00",
+  "更新时间": "2026-12-16T04:03:09+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -21,7 +21,7 @@
       "发布时间": "2026-12-16T03:51:53+08:00",
       "关联实验": "DEN-Planet 八期，分段时间判决第 0 步：冻结 clean_h3_nos0 主干权重 s44（第15轮与第120轮；第15轮为跨区验证 mIoU 最高轮），缓存 F_pre/F_post/F_cut 后训练同一小类别头五臂 A-E。必做 F_pre/F_post×A-E×两轮次=20组，选做 F_cut 的 A/E；只用 val_in 110 / val_out 640，不碰测试集。",
       "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/seg_step0_s44_1216.zip",
-      "实验包SHA256": "9979faa02fcfb4bdf448a89fd717fb1c61fba4c0ace0ff4bfcc3f2ca17dd598b",
+      "实验包SHA256": "8fcd1b52ed85e21832961de968e0603c702e97a2e34a1d061490c4eed8bfe2a7",
       "本轮最高并发": 1,
       "入口": "按包内 README_PEER.md 串行：baseline_decode.py（两轮次）→ cache_feat.py（两轮次 F_pre F_post F_cut，--blocks-per-area 10）→ run_arm.py（F_pre/F_post 各 A B C D E，F_cut 各 A E）",
       "步骤": [
@@ -32,7 +32,8 @@
         "然后 run_arm.py --tag <s44_015|s44_120> --feat <F_pre|F_post> --arms A B C D E --log <日志>（脚本自动先跑 E 再 C，C 的段数分布取 E 的 val_in 解码直方图）；两轮次两特征各一次，共20组必做。最后选做 run_arm.py --tag <tag> --feat F_cut --arms A E。全部只用验证集，禁止 --run_official_test，不碰 test_out。",
         "每完成一轮次或遇到异常，在 status-yi 回报编号与实测（组数、耗时、退出码、关键 mIoU/SCS/严格F1、D/E 的 alpha/beta 与 beta 校准值）。全部结束后把 results/*.json、results/state/*.pt、cache/manifest.json、logs/*.log 打包成小 zip 回传（不传 cache/*.npy 与权重），给出 zip 与各 JSON 的 SHA256；保留本机缓存、权重与旧文件。"
       ],
-      "无需二次许可": true
+      "无需二次许可": true,
+      "包版本": "v2 2026-12-16T04:03:09+08:00：训练改为 4 块合并的一次 65536 序列前向/反向（配方、种子、步数不变；省显存/提速）；F_post/F_cut 特征整份读入内存，F_pre 保持 mmap。请以本 SHA 为准；若已按旧包开始，先报当前进度，不必回退已完成部分。"
     },
     {
       "编号": "yi-den8-fixed-support-val-1216",
