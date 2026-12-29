@@ -1,0 +1,21 @@
+# -*- coding: utf-8 -*-
+"""在 muds_table_1229 的副本上再加两个选项：hdir_nos0（只留有向转移分）、hstay_nos0（只留保持分）。h3_nos0、h0_nos0 的行为不变。
+python -I -X utf8 muds_module_patch_1230.py <副本目录>"""
+import sys, hashlib
+from pathlib import Path
+D = Path(sys.argv[1]); H = lambda b: hashlib.sha256(b.replace(b'\r\n', b'\n')).hexdigest(); done = []
+def edit(name, want, pairs, new=None):
+    f = D / name; b = f.read_bytes(); assert H(b) == want, (name, '不是打完 1229 补丁的那一版', H(b)); s = b.replace(b'\r\n', b'\n').decode('utf8')
+    for a, c in pairs: assert s.count(a) == 1, (name, s.count(a), a); s = s.replace(a, c)
+    q = s.encode('utf8'); assert new is None or H(q) == new, (name, '改后的指纹不对', H(q)); done.append((f, q, H(q)))
+edit('runtime/normalcy_crf.py', '2afb6c151a449b41659704c7e9ead67b9d118d74a6f5598ef1234741f4be2fe8', [
+    ('assert mode in ("h0_nos0", "h1", "h2", "h3", "h3_nos0")', 'assert mode in ("h0_nos0", "hdir_nos0", "hstay_nos0", "h1", "h2", "h3", "h3_nos0")'),
+    ('        if mode in ("h3_nos0", "h0_nos0"):\n            self.loc_enc', '        if mode.endswith("_nos0"):\n            self.loc_enc'),
+    ('            if mode in ("h3", "h3_nos0"):\n                self.norm_cls_mu', '            if mode in ("h3", "h3_nos0", "hdir_nos0", "hstay_nos0"):\n                self.norm_cls_mu'),
+    ('            nn.init.zeros_(self.dir_head[-1].weight)\n            nn.init.zeros_(self.dir_head[-1].bias)\n', '            nn.init.zeros_(self.dir_head[-1].weight)\n            nn.init.zeros_(self.dir_head[-1].bias)\n            # Single-module variants: build everything first, then drop the unused parts, so the kept parts start from the same weights as h3_nos0\n            if mode == "hdir_nos0":\n                del self.norm_trunk, self.norm_shared_mu, self.norm_shared_lv, self.norm_cls_mu, self.norm_cls_lv, self.stay_scale_raw\n            elif mode == "hstay_nos0":\n                del self.dir_head, self.ep_witness_raw\n'),
+    ('        if self.mode in ("h3_nos0", "h0_nos0"):\n            B, T, _, H, W = d.shape', '        if self.mode.endswith("_nos0"):\n            B, T, _, H, W = d.shape'),
+    ('            psi = self.trans_W.view(1, 1, K, K, 1, 1).expand(B, T - 1, K, K, H, W)\n        else:\n', '            psi = self.trans_W.view(1, 1, K, K, 1, 1).expand(B, T - 1, K, K, H, W)\n        elif self.mode == "hdir_nos0":\n            E_dir = self.dir_head(torch.cat([h0, h1, h1 - h0, de, tmap], dim=1)).view(B, T - 1, K, K, H, W)\n            ep_w = self.ep_witness_scale * (\n                u_loc[:, :-1, :, None, :, :] + u_loc[:, 1:, None, :, :, :]\n            )\n            off = 1.0 - torch.eye(K, device=x.device, dtype=x.dtype).view(1, 1, K, K, 1, 1)\n            psi = (self.trans_W + torch.diag(self.stay_bias)).view(1, 1, K, K, 1, 1) + off * (E_dir + ep_w)\n        else:\n'),
+    ('            dir_in = torch.cat([h0, h1, h1 - h0, de, tmap], dim=1)\n            E_dir = self.dir_head(dir_in).view(B, T - 1, K, K, H, W)\n            ep_w = self.ep_witness_scale * (\n                u_loc[:, :-1, :, None, :, :] + u_loc[:, 1:, None, :, :, :]\n            )\n\n            eye =', '            if self.mode == "hstay_nos0":\n                E_dir = ep_w = 0.0\n            else:\n                dir_in = torch.cat([h0, h1, h1 - h0, de, tmap], dim=1)\n                E_dir = self.dir_head(dir_in).view(B, T - 1, K, K, H, W)\n                ep_w = self.ep_witness_scale * (\n                    u_loc[:, :-1, :, None, :, :] + u_loc[:, 1:, None, :, :, :]\n                )\n\n            eye =')], '6cf26cbf49fd5c62d972fd9c2cd9f15ad87c2abb8e8579c24e299e4ebf3d64fe')
+edit('runtime/snt_model.py', 'dad028b8fdb6c8bbf5b90ad9e2f160380683ac765e2e1e4b2f9c728b666e27c1', [('assert head_mode in ("none", "h0_nos0", "h1", "h2", "h3", "h3_nos0")', 'assert head_mode in ("none", "h0_nos0", "hdir_nos0", "hstay_nos0", "h1", "h2", "h3", "h3_nos0")')], '04a2a6f52c12b4c9808d560a8df6195d6047da0713ae596ce9caccbd79aaae7a')
+edit('train_muds_table.py', '20331b06a6cabd0a0a1d12ea3e006a92bce34457ddf1739e047b9a066a815318', [('choices=("none", "h0_nos0", "h1", "h2", "h3", "h3_nos0")', 'choices=("none", "h0_nos0", "hdir_nos0", "hstay_nos0", "h1", "h2", "h3", "h3_nos0")')], '7c0711d61ad4e1f7c11eee6e630de530c708ae5f56793be7e1f8566e26a9f390')
+for f, q, h in done: f.write_bytes(q); print('OK', f.name, h)
