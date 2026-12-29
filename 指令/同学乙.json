@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-29T08:20:37+08:00",
+  "更新时间": "2026-12-29T11:36:56+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -2600,6 +2600,26 @@
         "五、yi-den-ablation-decode-1229 第五步的种子43（clean_h0_planet_s43_yi1229）训完、测完之后，用同一个程序、同一个 --out 目录对它也跑一遍。",
         "六、回报：前两组（clean_h0_planet_s44、clean_h3_nos0_planet_s44）一跑完就先发这两个 json，标题写“曲线两组完成”；五组都跑完再发其余三个，标题写“曲线五组完成”；种子43 那一组和“种子43完成”一起发，来不及就单独发，标题写“种子43曲线完成”。每个 json 单独一个附件（约 0.6MB）并写 SHA256。沿用原规定：只发脱敏摘要和这些 json，不传路径、数据、凭据、权重、预测和原始日志。"
       ]
+    },
+    {
+      "编号": "yi-muds-table-s43-1229",
+      "状态": "待执行：等 yi-den-ablation-decode-1229 第五步（DEN 种子43 共用表）训完、测完、回传之后就开，中间不用再等通知",
+      "发布时间": "2026-12-29T11:36:56+08:00",
+      "本轮最高并发": 1,
+      "无需二次许可": true,
+      "关联实验": "MuDS 对照训练：时间链只用一张共用转移表，种子43，250 轮。和你以前训的 muds_nos0_h3 逐行相同，只差这一处。用来补论文里 MuDS 的消融。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/muds_table_patch_1229.py",
+      "实验包SHA256": "9ffa33008e661ddd740d19692146d9ade96f7d48974f2a2902bce2225530a298",
+      "入口": "沿用你训 muds_nos0_h3_s42 时的 Python 环境、MuDS 数据目录和缓存目录（看那个作业的 config_snt.json 里的 data 和 resolved_cache）",
+      "步骤": [
+        "一、现在就做（只用 CPU）：签收；下载补丁并核对 SHA256。新建目录 muds_table_1229，把 scripts/muds_m3_1126/runtime 整个复制成 muds_table_1229/runtime，把 scripts/trajswitch_1130/train_muds_clean.py 复制成 muds_table_1229/train_muds_table.py。原文件不要动。",
+        "二、打补丁：python -I -X utf8 muds_table_patch_1229.py <muds_table_1229 目录>。程序会核对改前、改后的指纹（换行统一成 LF 以后再算），应打印三行 OK：normalcy_crf.py 2afb6c15…、snt_model.py dad028b8…、train_muds_table.py 20331b06…。对不上会停，停下就回报原文，不要手改。",
+        "三、试跑（只用 CPU，不影响正在跑的训练）：在 muds_table_1229 目录里运行 python -B -u -X utf8 train_muds_table.py --data <MuDS 数据目录> --cache <MuDS 缓存目录> --out <runs>/_smoke_muds_table --seed 43 --head h0_nos0 --scpc 0 --rad_aug 1 --device cpu --smoke　。最后一行应是 [OK] MUDS clean smoke test passed cleanly!；输出目录的 config_snt.json 里 params.total 应是 1,706,091。",
+        "四、yi-den-ablation-decode-1229 第五步回传之后正式训练：python -B -u -X utf8 train_muds_table.py --data <MuDS 数据目录> --cache <MuDS 缓存目录> --out <runs>/muds_h0_nos0_s43 --seed 43 --head h0_nos0 --scpc 0 --rad_aug 1 --epochs 250 --lr_tmax 250 --resume　。其余参数用默认值，不要改。验证曲线（只推理）可以和它同时跑。",
+        "五、中断了就用同一条命令接着跑，不从头重来。显卡驱动超时按你原来的规矩处理。先估磁盘空间；它自己留下的 epochNNN.pth 全部保留，不要清理；旧成果不删，旧任务不重启。",
+        "六、只用训练集和验证集。正式测试的程序我会在训完之前另发，训完先不要自己测。",
+        "七、回报：签收、补丁三行 OK 和试跑结果合在一条里发；开训后报一次首轮用时；之后每天早晚各报一次轮次；训完发 epochs.json、status.json、config_snt.json 三个附件，标题写“MuDS共用表完成”。只发脱敏摘要和这些 json，不传路径、数据、凭据、权重和原始日志。"
+      ]
     }
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
@@ -2615,7 +2635,8 @@
     "yi-codex-mu-den-s43-1224",
     "yi-den-table-controls-s43-1227",
     "yi-den-ablation-decode-1229",
-    "yi-den-val-curve-1229"
+    "yi-den-val-curve-1229",
+    "yi-muds-table-s43-1229"
   ],
   "本轮批准范围": "用户 12-23 决定：乙机只把 MuDS 的 BT-SCD 训满 120 轮并自动测试，Bi-SRNet 取消；完成后等新单。甲机继续暂停，旧单不重开。",
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
@@ -2719,5 +2740,5 @@
     ]
   },
   "本轮批准范围_1227": "yi-den-table-controls-s43-1227 是本轮唯一新增任务，组长 12-27 已批准，直接执行；旧任务不重启，甲机继续暂停。",
-  "本轮批准范围_1229": "yi-den-ablation-decode-1229 和 yi-den-val-curve-1229 是本轮任务，可以同时进行。实验排期由组长授权 Claude 安排，直接执行；yi-den-table-controls-s43-1227 已全部收齐，不用再做；旧任务不重启，甲机继续暂停。"
+  "本轮批准范围_1229": "yi-den-ablation-decode-1229、yi-den-val-curve-1229 和 yi-muds-table-s43-1229 是本轮任务。前两条照旧，yi-muds-table-s43-1229 等第一条第五步回传后自动接着训。实验排期由组长授权 Claude 安排，直接执行；旧任务不重启，甲机继续暂停。"
 }
