@@ -1,6 +1,6 @@
 {
   "说明": "组长的任务指令。只有组长能写入本仓库（kuncai0218/railway-seg-runs 主分支），所以本文件里的指令视为组长本人的指令，按《同学agent规则_1027.md》自动执行，不需要等组长现场确认。",
-  "更新时间": "2026-12-30T01:04:39+08:00",
+  "更新时间": "2026-12-30T13:04:22+08:00",
   "停止": [
     "2026-11-19 组长：此前全部任务（下方队列里除 yi-t34-pair-s44-1119 外的所有条目，包括暂停中、待执行和正在跑的）一律停止，不再启动或续跑；保留已有结果和检查点，不删除。",
     "yi-den-baseline-hold-1119：用户要求立即暂停本变化检测项目除原版 ST3DUNet 复现核验之外的全部实验。此轮没有派发任何新训练。包括 DEN / MUDS、PSE、GN、多源输入、E002、E015、E021、T28至T33 和本项目旧队列。暂停本项目控制器与自动续跑，保存最近完整断点及日志。保留其他项目的工作和本机状态回报服务。",
@@ -2687,6 +2687,31 @@
         "七、中断了用同一条命令接着跑，不从头重来。先估磁盘空间；epochNNN.pth 全部保留，旧成果不删，旧任务不重启。昨天训好的 muds_h0_nos0_s43 权重也请保留。",
         "八、回报：签收、补丁三行 OK 和两次试跑结果合在一条里发；开训后报一次首轮用时；之后早晚各报一次轮次。每组测完就发，标题分别写“MuDS只留有向转移分完成”和“MuDS只留保持分完成”，正文贴程序打印的两段成绩，附件发 *_test.json、*_curve.json、epochs.json、status.json、config_snt.json，各写 SHA256。只发脱敏摘要和这些 json，不传路径、数据、凭据、权重和原始日志。"
       ]
+    },
+    {
+      "编号": "yi-den-module-s43-1230",
+      "状态": "待执行：yi-muds-module-s43-1230 两组都训完测完就开，中间不用再等通知；第一到三步现在就可以用 CPU 做",
+      "发布时间": "2026-12-30T13:04:22+08:00",
+      "本轮最高并发": 1,
+      "无需二次许可": true,
+      "关联实验": "DEN 八期对照训练三组，种子43，各 120 轮，一次只跑一组：先 hstay_nos0（时间链只留保持分），再 hdir_nos0（只留有向转移分），最后 h0_nos0（只接一张共用转移表）。三组的结构都和 CPTN 种子43 相同，只差模块。",
+      "实验包": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_module_patch_1230.py",
+      "实验包SHA256": "2e623e363c7bd5f10a676ba44920b9eee854c0ece2b460f32ecf91009412ceea",
+      "测试程序": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_test_1230.py",
+      "测试程序SHA256": "1be9b14cd65211e2a4c38a35398b88eef57174a1efc0fb69399821bcddf5f3a6",
+      "曲线程序": "https://raw.githubusercontent.com/kuncai0218/railway-seg-runs/main/patches/den_curve_1230.py",
+      "曲线程序SHA256": "4f6100d3358e920b5cb115d68f95d35f91104cee8a9955a2845ee9802a590d06",
+      "入口": "和 yi-den-ablation-decode-1229 第四步（DEN h0 种子43）完全相同的 Python 环境、环境变量、数据和缓存",
+      "步骤": [
+        "一、签收；下载 den_module_patch_1230.py、den_test_1230.py、den_curve_1230.py 并核对 SHA256。把 snt_1127_clean 整个目录复制成 den_module_1230（同一级目录下），不要带 __pycache__；原目录不要动。den_test_1230.py 和 den_curve_1230.py 放进另外一个新目录，不要放进 den_module_1230。",
+        "二、打补丁：python -I -X utf8 den_module_patch_1230.py <den_module_1230 目录>。应打印三行 OK：normalcy_crf.py 9f36747f…、snt_model.py 3018a946…、train_snt.py a742dd63…。对不上会停，停了就回报原文，不要手改。",
+        "三、CPU 试跑三次（在 den_module_1230 目录里，可以和正在跑的训练同时做）：python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head hstay_nos0 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --out <runs>/_smoke_den_hstay --smoke_steps 2 --device cpu　；另外两次把 --head 换成 hdir_nos0、h0_nos0，--out 换成 <runs>/_smoke_den_hdir、<runs>/_smoke_den_h0。最后一行都应是 [OK] SNT-v2 smoke test passed cleanly!；横幅里的 total 应分别是 1,724,300、1,717,278、1,706,675。",
+        "四、正式训练第一组（在 den_module_1230 目录里）：python -B -u -X utf8 train_snt.py --dataset planet --seed 43 --head hstay_nos0 --scpc 0 --rad_aug 0 --eval_aoi_bank 0 --backbone_opts \"event=0,gate=0\" --epochs 120 --lr_tmax 250 --lr 1e-4 --head_lr 1e-4 --crf_weighted 1 --crf_chg_boost 2.5 --select_metric miou --out <runs>/clean_hstay_nos0_planet_s43　。其余参数用默认值，不要改。",
+        "五、训满 120 轮后马上测，依次三条：① 在 den_module_1230 目录里 python -u -X utf8 official_planet_clean.py --run <runs>/clean_hstay_nos0_planet_s43；② python -B -u -X utf8 den_test_1230.py --code <den_module_1230 目录> --decode <1216 解压目录>/decode.py --out <新目录>/den_module_test_1230 <runs>/clean_hstay_nos0_planet_s43；③ python -B -u -X utf8 den_curve_1230.py --code <den_module_1230 目录> --decode <1216 解压目录>/decode.py --out <新目录>/den_module_curve_1230 --runs <runs>/clean_hstay_nos0_planet_s43（只用验证集，12 个轮次）。程序自己选轮、自己核对；哪一条不对都会停，停了就回报原文，不要放宽检查，也不要换轮次。不要用别的程序、别的轮次再测测试集。",
+        "六、测完就接着训第二组，再训第三组：命令同第四步，--head 依次换成 hdir_nos0、h0_nos0，--out 依次换成 <runs>/clean_hdir_nos0_planet_s43、<runs>/clean_h0_nos0_planet_s43；每组训满后都照第五步测一遍。",
+        "七、中断了用同一条命令加 --resume 接着跑，不从头重来。先估磁盘空间；epochNNN.pth 全部保留，旧成果不删，旧任务不重启。MuDS 单模块两组和昨天的 clean_h0_planet_s43_yi1229 权重也请保留。",
+        "八、回报：签收、补丁三行 OK 和三次试跑结果合在一条里发；每组开训后报一次首轮用时；之后早晚各报一次轮次。每组测完就发，标题分别写“DEN只留保持分完成”“DEN只留有向转移分完成”“DEN只接共用表完成”，正文贴测试程序打印的成绩，附件发 den_module_test_1230 和 den_module_curve_1230 里这一组的 json、epochs.json、status.json、config_snt.json，各写 SHA256。只发脱敏摘要和这些 json，不传路径、数据、凭据、权重和原始日志。"
+      ]
     }
   ],
   "更正": "10-27 18:00 组长更正：17:40 那版误写“停掉 tasks/yi_d2ls_1027b.json”，作废。d2ls_rgb 种子 20261019 请照常跑完（b 队列跑完即结束）；a 队列照常。yi_seg1_1027 仍然取消，a、b 都结束后直接打包回传，不再回原包。",
@@ -2707,7 +2732,8 @@
     "yi-muds-test-s43-1229",
     "yi-resend-den-s43-1230",
     "yi-muds-val-curve-1230",
-    "yi-muds-module-s43-1230"
+    "yi-muds-module-s43-1230",
+    "yi-den-module-s43-1230"
   ],
   "本轮批准范围": "用户 12-23 决定：乙机只把 MuDS 的 BT-SCD 训满 120 轮并自动测试，Bi-SRNet 取消；完成后等新单。甲机继续暂停，旧单不重开。",
   "最新任务已发布不等于已执行": "收到、GPU启动、阶段结果按事件回报。",
@@ -2811,5 +2837,5 @@
     ]
   },
   "本轮批准范围_1227": "yi-den-table-controls-s43-1227 是本轮唯一新增任务，组长 12-27 已批准，直接执行；旧任务不重启，甲机继续暂停。",
-  "本轮批准范围_1229": "1229 的四条任务都已做完，成绩已核对无误，谢谢。现在接着做 yi-resend-den-s43-1230 → yi-muds-val-curve-1230 → yi-muds-module-s43-1230，按这个顺序。实验排期由组长授权 Claude 安排，直接执行；旧任务不重启，甲机继续暂停。"
+  "本轮批准范围_1229": "yi-resend-den-s43-1230、yi-muds-val-curve-1230 和 yi-muds-module-s43-1230 的第一组都已收到，指纹和成绩核对无误，谢谢。yi-muds-module-s43-1230 的第二组照常训；两组都测完后接着做 yi-den-module-s43-1230。实验排期由组长授权 Claude 安排，直接执行；旧任务不重启，甲机继续暂停。"
 }
